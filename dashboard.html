@@ -333,6 +333,9 @@ tr:hover td{background:var(--surface2)}
 </main>
 </div>
 <div id="print-area"></div>
+<!-- Count-up padrão dos KPIs (fonte única: Planilha_Mestra/_COMUM_WEBAPPS/kpi-countup.js). Só os dois números; os quatro cards "mais comum" são texto. -->
+<script src="kpi-countup.js"></script>
+<script>if(window.KpiCountUp)KpiCountUp.auto('#m-total, #m-setores');</script>
 <script>
 const CORES=[
   {bg:'#E6F1FB',text:'#0C447C',dot:'#185FA5'},
@@ -622,7 +625,7 @@ function atualizarMetricas(){
   // por filtro eles só são reescritos (animar a cada clique cansaria).
   const escreveNum=(id,valor)=>{
     const el=document.getElementById(id);
-    if(!ANIMAR_METRICAS||valor<2||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){el.textContent=valor;return;}
+    if(window.KpiCountUp||!ANIMAR_METRICAS||valor<2||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){el.textContent=valor;return;}
     const inicio=performance.now(),dur=650;
     (function passo(agora){
       const p=Math.min(1,(agora-inicio)/dur);
