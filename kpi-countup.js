@@ -1,53 +1,63 @@
 /**
  * KPI count-up padrão do ecossistema (2026-12-02, pedido do Regnon: "count-up padrão para todos os KPIs").
+ * v2 (2026-12-02): anima NÓ DE TEXTO por nó de texto (nunca troca o nó, só o nodeValue), aceita frações
+ * "197/693 · 28%" e decimal com ponto ("59.5%").
  *
  * FONTE ÚNICA. Editar só aqui e rodar `_COMUM_WEBAPPS/sincronizar.ps1` (copia para os web apps do Apps Script
- * como `KpiCountUp.html` e para os projetos Next.js como `public/kpi-countup.js` / `src/lib/kpi-countup.js`).
+ * como `KpiCountUp.html` e para os projetos Next.js como `public/kpi-countup.js`).
  *
  * Como funciona (sem mexer na função que desenha cada KPI):
  *   KpiCountUp.auto('.metric-value, .kpi-valor');
  * Um MutationObserver vigia os elementos que casam com o seletor. Quando o texto de um deles muda para algo com
- * número, cada número do texto "corre" de 0 (primeira vez, ao entrar na tela) ou do valor anterior (atualização)
- * até o valor final, mantendo prefixo, sufixo, casas decimais e separadores pt-BR ("R$ 1.234,56", "12,5%", "3 | 2").
+ * número, cada número "corre" de 0 (primeira vez, ao entrar na tela) ou do valor anterior (atualização) até o
+ * valor final, mantendo prefixo, sufixo, casas decimais e separadores ("R$ 1.234,56", "12,5%", "59.5%", "3 | 2").
  * O texto final é SEMPRE o texto original, byte a byte.
  *
  * Regras de segurança:
  *  - respeita prefers-reduced-motion (valor direto);
- *  - só anima elemento "folha" (sem filhos elemento): spinner, ícones e marcação interna ficam intactos;
- *  - ignora data, hora, telefone e decimal com ponto ("1.5", "12.50"): fica o texto como veio;
+ *  - anima os nós de texto que são FILHOS DIRETOS do elemento; elementos filhos (spinner, <small>, ícones) ficam
+ *    intactos, e como o nó de texto é o mesmo, o React/outro framework continua dono dele;
+ *  - ignora hora ("10:30"), data completa ("12/05/2026") e telefone/código com hífen ("99123-4567");
  *  - `data-countup="off"` no elemento desliga; `data-countup="on"` força mesmo fora do seletor;
  *  - nunca lança erro para a tela: qualquer falha deixa o texto original.
+ *
+ * Contrato para quem escreve o JSX/HTML do KPI: o número e seu texto vizinho devem ficar num ÚNICO nó de
+ * texto (template string: {`${a} de ${b}`}); texto montado em vários nós ({a} de {b}) também anima, cada número
+ * no seu nó, e o React segue funcionando porque o nó nunca é trocado.
  */
 (function (global) {
   'use strict';
 
   var DURACAO_ENTRADA = 900;   // ms, primeira exibição
   var DURACAO_ATUALIZA = 600;  // ms, valor mudou depois de já exibido
-  var NUM = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
-  // Datas, horas, telefones/códigos com separador, e decimal com ponto (1.5 / 12.50): não animar.
-  var PROIBIDO = /\d[\/:]\d|\d-\d|\d\.\d{1,2}(?!\d)/;
+  // Milhar com ponto ("1.234.567[,89]"), decimal com ponto de 1-2 casas ("59.5", "12.50"), ou inteiro/decimal com vírgula.
+  var NUM = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+\.\d{1,2}(?![\d.]\d)|\d+(?:,\d+)?/g;
+  // Hora (10:30), data completa (12/05/2026, 12/05/26) e telefone/código com hífen (99123-4567): não animar.
+  var PROIBIDO = /\d:\d\d|\d{1,2}\/\d{1,2}\/\d{2,4}|\d-\d/;
 
-  /** "1.234,56" -> 1234.56 */
+  /** "1.234,56" -> 1234.56 ; "59.5" -> 59.5 */
   function lerNumero(tok) {
+    if (tok.indexOf(',') < 0 && /^\d+\.\d{1,2}$/.test(tok)) return parseFloat(tok);
     return parseFloat(tok.replace(/\./g, '').replace(',', '.'));
   }
 
-  /** Quantidade de casas decimais do token ("1.234,56" -> 2). */
-  function casasDe(tok) {
-    var m = /,(\d+)$/.exec(tok);
-    return m ? m[1].length : 0;
+  /** Forma do token: separador decimal ('.' ou ',' ou ''), casas e se tem milhar. */
+  function formaDe(tok) {
+    if (tok.indexOf(',') >= 0) return { dec: ',', casas: tok.length - tok.indexOf(',') - 1, milhar: tok.indexOf('.') >= 0 };
+    if (/^\d+\.\d{1,2}$/.test(tok)) return { dec: '.', casas: tok.length - tok.indexOf('.') - 1, milhar: false };
+    return { dec: '', casas: 0, milhar: tok.indexOf('.') >= 0 };
   }
 
-  /** Formata no padrão pt-BR, sem Intl (o ICU do servidor e o do navegador divergem). */
-  function formatar(n, casas, comMilhar) {
-    var v = Math.abs(n).toFixed(casas);
+  /** Formata mantendo a forma do token original. Sem Intl (o ICU do servidor e o do navegador divergem). */
+  function formatar(n, forma) {
+    var v = Math.abs(n).toFixed(forma.casas);
     var p = v.split('.');
-    var inteiro = comMilhar ? p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') : p[0];
-    return casas > 0 ? inteiro + ',' + p[1] : inteiro;
+    var inteiro = forma.milhar ? p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') : p[0];
+    return forma.casas > 0 ? inteiro + (forma.dec || ',') + p[1] : inteiro;
   }
 
   /**
-   * Quebra o texto em pedaços: { t: 'txt', v } e { t: 'num', v, casas, milhar, tok }.
+   * Quebra o texto em pedaços: { t: 'txt', v } e { t: 'num', v, forma, tok }.
    * Devolve null quando o texto não deve animar.
    */
   function quebrar(texto) {
@@ -60,7 +70,7 @@
       if (!isFinite(v)) return null;
       // Zeros à esquerda ("007") ou número gigante (ids, CPF/CNPJ) não são KPI: não animar.
       if (/^0\d/.test(m[0]) || m[0].replace(/\D/g, '').length > 12) return null;
-      partes.push({ t: 'num', v: v, casas: casasDe(m[0]), milhar: m[0].indexOf('.') >= 0, tok: m[0] });
+      partes.push({ t: 'num', v: v, forma: formaDe(m[0]), tok: m[0] });
       ultimo = m.index + m[0].length;
       achou = true;
     }
@@ -77,7 +87,7 @@
       if (x.t === 'txt') { s += x.v; continue; }
       var ini = de && de[i] != null ? de[i] : 0;
       i++;
-      s += formatar(ini + (x.v - ini) * p, x.casas, x.milhar);
+      s += formatar(ini + (x.v - ini) * p, x.forma);
     }
     return s;
   }
@@ -92,7 +102,8 @@
   var temDom = typeof global.document !== 'undefined' && typeof global.MutationObserver !== 'undefined';
 
   // ---------------- DOM ----------------
-  var estado = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var estado = typeof WeakMap !== 'undefined' ? new WeakMap() : null; // nó de texto -> estado
+  var estadoEl = typeof WeakMap !== 'undefined' ? new WeakMap() : null; // elemento -> { pendentes }
   var observadorMut = null;
   var observadorVis = null;
   var seletores = [];
@@ -107,32 +118,33 @@
     return false;
   }
 
-  function dadosDe(el) {
-    var d = estado.get(el);
-    if (!d) { d = { final: null, valores: null, raf: 0, visto: false, pendente: null }; estado.set(el, d); }
+  function dadosDe(no) {
+    var d = estado.get(no);
+    if (!d) { d = { final: null, valores: null, raf: 0 }; estado.set(no, d); }
     return d;
   }
 
-  function parar(el, d) {
+  function parar(d) {
     if (d.raf) { global.cancelAnimationFrame(d.raf); d.raf = 0; }
   }
 
-  function escrever(el, texto) {
-    if (el.textContent !== texto) el.textContent = texto;
+  function escrever(no, texto) {
+    if (no.nodeValue !== texto) no.nodeValue = texto;
   }
 
-  /** Anima o elemento até o texto atual dele. Chamada a cada mudança de texto. */
-  function atualizar(el) {
-    var d = dadosDe(el);
-    if (el.children && el.children.length) return;           // só folhas
-    var texto = el.textContent;
+  function descartarEco() { if (observadorMut) observadorMut.takeRecords(); }
+
+  /** Anima um nó de texto até o texto atual dele. */
+  function animarNo(no, el) {
+    var d = dadosDe(no);
+    var texto = no.nodeValue;
     if (texto === d.final) return;                            // mudança causada por nós mesmos
     var partes = quebrar(texto);
-    if (!partes) { parar(el, d); d.final = texto; d.valores = null; return; }
+    if (!partes) { parar(d); d.final = texto; d.valores = null; return; }
 
     var primeira = d.valores == null;
     d.final = texto;
-    parar(el, d);
+    parar(d);
 
     var alvo = partes.filter(function (x) { return x.t === 'num'; }).map(function (x) { return x.v; });
     var de = primeira ? null : d.valores;
@@ -146,32 +158,45 @@
       var passo = function (t) {
         if (ini == null) ini = t;
         var p = Math.min(1, (t - ini) / dur);
-        if (p >= 1) { escrever(el, texto); d.raf = 0; observadorMut.takeRecords(); return; }
-        escrever(el, montar(partes, de, easeOut(p)));
-        observadorMut.takeRecords();                         // descarta o eco das nossas próprias escritas
+        if (p >= 1) { escrever(no, texto); d.raf = 0; descartarEco(); return; }
+        escrever(no, montar(partes, de, easeOut(p)));
+        descartarEco();                                      // descarta o eco das nossas próprias escritas
         d.raf = global.requestAnimationFrame(passo);
       };
-      escrever(el, montar(partes, de, 0));
-      observadorMut.takeRecords();
+      escrever(no, montar(partes, de, 0));
+      descartarEco();
       d.raf = global.requestAnimationFrame(passo);
     };
 
     // Primeira exibição: espera o KPI aparecer na tela (aba escondida/rolagem) para a contagem ser vista.
     if (primeira && typeof global.IntersectionObserver !== 'undefined') {
+      var e = estadoEl.get(el);
+      if (!e) { e = { pendentes: [] }; estadoEl.set(el, e); }
+      e.pendentes.push(correr);
       if (!observadorVis) {
         observadorVis = new global.IntersectionObserver(function (entradas) {
-          entradas.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            observadorVis.unobserve(e.target);
-            var dd = estado.get(e.target);
-            if (dd && dd.pendente) { var f = dd.pendente; dd.pendente = null; f(); }
+          entradas.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            observadorVis.unobserve(en.target);
+            var ee = estadoEl.get(en.target);
+            if (ee && ee.pendentes.length) {
+              var fs = ee.pendentes; ee.pendentes = [];
+              fs.forEach(function (f) { try { f(); } catch (x) { /* ignora */ } });
+            }
           });
         });
       }
-      d.pendente = correr;
       observadorVis.observe(el);
     } else {
       correr();
+    }
+  }
+
+  /** Anima os nós de texto filhos diretos do elemento KPI. */
+  function atualizar(el) {
+    var nos = el.childNodes;
+    for (var i = 0; i < nos.length; i++) {
+      if (nos[i].nodeType === 3 && nos[i].nodeValue && /\d/.test(nos[i].nodeValue)) animarNo(nos[i], el);
     }
   }
 
@@ -196,15 +221,15 @@
 
   function aoMudar(registros) {
     var vistos = [];
+    function marcar(el) { if (el && vistos.indexOf(el) < 0) { vistos.push(el); atualizar(el); } }
     for (var i = 0; i < registros.length; i++) {
       var r = registros[i];
-      var alvo = kpiDe(r.target);
-      if (alvo && vistos.indexOf(alvo) < 0) { vistos.push(alvo); atualizar(alvo); }
+      marcar(kpiDe(r.target));
       if (r.addedNodes) {
         for (var j = 0; j < r.addedNodes.length; j++) {
           var n = r.addedNodes[j];
           if (n.nodeType === 1) varrer(n);
-          else if (n.nodeType === 3) { var k = kpiDe(n); if (k && vistos.indexOf(k) < 0) { vistos.push(k); atualizar(k); } }
+          else if (n.nodeType === 3) marcar(kpiDe(n));
         }
       }
     }
@@ -229,8 +254,9 @@
 
   var api = {
     auto: auto,
+    versao: 2,
     // Expostos para teste e para quem precisar formatar igual:
-    _quebrar: quebrar, _montar: montar, _formatar: formatar, _lerNumero: lerNumero,
+    _quebrar: quebrar, _montar: montar, _formatar: formatar, _lerNumero: lerNumero, _formaDe: formaDe,
   };
   global.KpiCountUp = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

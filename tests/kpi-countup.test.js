@@ -36,3 +36,22 @@ test("números-resumo do dashboard são animáveis e o traço de vazio não é",
   assert.ok(lib._quebrar("1.234"));
   assert.strictEqual(lib._quebrar("—"), null);
 });
+
+test("a cópia da lib é a v2 (nó de texto, frações, decimal com ponto)", () => {
+  assert.strictEqual(lib.versao, 2);
+  assert.ok(lib._quebrar("197/693 · 28%"));
+  assert.ok(lib._quebrar("59.5%"));
+});
+
+test("varredura: todo card .metric-num do dashboard está registrado ou é texto por decisão", () => {
+  const m = /KpiCountUp\.auto\('([^']+)'\)/.exec(html);
+  const registrados = m[1].split(",").map((s) => s.trim().slice(1));
+  // Cards cujo valor é TEXTO (linguagem, temperamento, eneagrama, DISC mais comuns): não são número-resumo.
+  const textoPorDecisao = ["m-ling", "m-temp", "m-enea", "m-disc"];
+  const cards = [...html.matchAll(/class="metric-num"[^>]*id="([\w-]+)"|id="([\w-]+)"[^>]*class="metric-num"/g)].map((x) => x[1] || x[2]);
+  assert.ok(cards.length >= 6, "esperava os 6 cards de resumo");
+  for (const id of cards) {
+    assert.ok(registrados.includes(id) || textoPorDecisao.includes(id), `card ${id} sem seletor do count-up e sem decisão de texto`);
+  }
+  for (const id of textoPorDecisao) assert.ok(!registrados.includes(id), `${id} é texto e não deve estar registrado`);
+});
