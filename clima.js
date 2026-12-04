@@ -290,27 +290,27 @@
 
   var CSS =
     "#weather-card{display:flex;align-items:center;gap:10px;max-width:fit-content;" +
-    "margin:0 0 16px 0;padding:8px 14px;border-radius:10px;background:#1e293b;color:#f1f5f9;" +
+    "margin:0 0 16px 0;padding:8px 14px;border-radius:var(--raio,8px);background:var(--bar,#1b2422);color:var(--bar-ink,#e9efec);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "font-family:inherit;font-size:13px;line-height:1.35}" +
     "#weather-card[hidden]{display:none}" +
     "#weather-card .wc-icone{font-size:20px;line-height:1}" +
-    "#weather-card .wc-temp{font-weight:bold;font-size:15px}" +
-    "#weather-card .wc-local{opacity:.7;font-size:11px}" +
-    "#weather-card .wc-config{margin-left:6px;padding:2px 6px;border:0;border-radius:6px;" +
-    "background:rgba(255,255,255,.12);color:inherit;font:inherit;font-size:13px;cursor:pointer}" +
-    "#weather-card .wc-config:hover{background:rgba(255,255,255,.22)}" +
-    "#clima-painel{max-width:320px;margin:-8px 0 16px 0;padding:12px 14px;border-radius:10px;" +
-    "background:#1e293b;color:#f1f5f9;font-family:inherit;font-size:13px;line-height:1.5}" +
+    "#weather-card .wc-temp{font-weight:700;font-size:15px}" +
+    "#weather-card .wc-local{color:var(--bar-ink-2,#b4c2bd);font-size:13px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#weather-card .wc-config{margin-left:6px;padding:2px 6px;border:0;border-radius:var(--raio-sm,6px);" +
+    "background:var(--bar-hover,#26322f);color:inherit;font:inherit;font-size:13px;cursor:pointer}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#weather-card .wc-config:hover{background:var(--bar-line,#2c3835)}#weather-card .wc-config:focus-visible,#clima-painel :focus-visible{outline:2px solid var(--bar-accent,#4fb3a9);outline-offset:2px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#clima-painel{max-width:320px;margin:-8px 0 16px 0;padding:12px 14px;border-radius:var(--raio,8px);" +
+    "background:var(--bar,#1b2422);color:var(--bar-ink,#e9efec);font-family:inherit;font-size:13px;line-height:1.5}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#clima-painel[hidden]{display:none}" +
-    "#clima-painel h4{margin:0 0 8px;font-size:13px;font-weight:bold}" +
+    "#clima-painel h4{margin:0 0 8px;font-size:13px;font-weight:700}" +
     "#clima-painel label{display:flex;align-items:center;gap:6px;margin-bottom:4px;cursor:pointer}" +
     "#clima-painel input[type=text]{width:100%;margin:2px 0 8px;padding:5px 8px;border:0;" +
-    "border-radius:6px;background:rgba(255,255,255,.12);color:inherit;font:inherit}" +
+    "border-radius:var(--raio-sm,6px);background:var(--bar-hover,#26322f);color:inherit;font:inherit;font-size:16px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#clima-painel .wc-linha{display:flex;gap:14px;margin-bottom:8px}" +
     "#clima-painel .wc-botoes{display:flex;gap:8px;margin-top:10px}" +
-    "#clima-painel button{padding:5px 12px;border:0;border-radius:6px;font:inherit;cursor:pointer}" +
-    "#clima-painel .wc-salvar{background:#38bdf8;color:#0b1220;font-weight:bold}" +
-    "#clima-painel .wc-cancelar{background:rgba(255,255,255,.12);color:inherit}" +
+    "#clima-painel button{padding:5px 12px;border:0;border-radius:var(--raio-sm,6px);font:inherit;cursor:pointer;min-height:36px}" +
+    "#clima-painel .wc-salvar{background:var(--bar-accent,#4fb3a9);color:var(--on-bar,#07201c);font-weight:700}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#clima-painel .wc-cancelar{background:var(--bar-hover,#26322f);color:inherit}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "@media print{#weather-card,#clima-painel{display:none}}";
 
   function montarEstilo() {

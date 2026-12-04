@@ -13,10 +13,13 @@
     <!-- Instalável como app (PWA): o manifesto faz o Chrome (Android/PC) oferecer "Instalar app"
          e o iPhone abrir em janela própria. Nome e ícones ficam no manifest.webmanifest. -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0f5c56">
+    <meta name="theme-color" content="#1b2422"> <!-- hex-ok: cor da barra (--bar); a meta não aceita var() -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="config.js"></script>
+    <!-- Padrão visual v2: tema (auto, claro, escuro) e marca aplicados antes da pintura, tokens do CMS/BNI. -->
+    <script src="tema.js"></script>
+    <link rel="stylesheet" href="tokens-v2.css">
     <script src="instrumento.js"></script>
     <script src="expresso.js"></script>
     <script>window.MENUBAR_ATUAL = "Perfil Comportamental";</script>
@@ -24,41 +27,75 @@
     <script src="clima.js" defer></script>
     <script src="relogio.js" defer></script>
     <style>
+        /* Padrão visual v2 (CMS/BNI): todas as cores, raios, sombras e tempos vêm
+           dos tokens de tokens-v2.css (cópia de Planilha_Mestra/_PADRAO_V2/gerados).
+           A marca (CMS ou BNI) e o tema (auto, claro, escuro) são aplicados em
+           <html> por tema.js a partir do config.js. Nada de hex aqui. */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        /* Máscaras SVG para os avisos e setas (sem hex: a cor vem de currentColor). */
         :root {
-            --cor-primaria: #0f5c56;
-            --cor-secundaria: #0b4741;
-            --cor-primaria-escura: color-mix(in srgb, var(--cor-primaria) 75%, black);
-            --cor-secundaria-escura: color-mix(in srgb, var(--cor-secundaria) 80%, black);
-            --cor-secundaria-suave: color-mix(in srgb, var(--cor-secundaria) 10%, white);
+            --ic-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+            --ic-alerta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 3 20h18L12 4Z'/%3E%3Cpath d='M12 10v4.5M12 17.5v.01'/%3E%3C/svg%3E");
+            --ic-erro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E");
+            --ic-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.5v.01'/%3E%3C/svg%3E");
+            --ic-dir: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-5-5 5 5-5 5'/%3E%3C/svg%3E");
+            --ic-esq: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5m5-5-5 5 5 5'/%3E%3C/svg%3E");
         }
 
         body {
-            font-family: 'Google Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--cor-secundaria) 0%, var(--cor-primaria) 100%);
+            font-family: var(--fonte);
+            font-variant-numeric: tabular-nums;
+            font-size: 14px;
+            background: var(--paper);
+            color: var(--ink);
             min-height: 100vh;
-            padding: 20px;
+            padding: 20px 12px;
         }
+
+        ::selection { background: var(--accent); color: var(--on-accent); }
+
+        /* Foco visível em tudo que se opera pelo teclado (DESIGN 8). */
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Link "Ir para o conteúdo": só aparece ao receber foco. */
+        .pular-conteudo {
+            position: absolute;
+            left: 12px;
+            top: -64px;
+            z-index: 2000;
+            padding: 10px 14px;
+            background: var(--accent);
+            color: var(--on-accent);
+            border-radius: var(--raio-sm);
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .pular-conteudo:focus { top: 8px; }
 
         .container {
             max-width: 700px;
             margin: 0 auto;
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--raio);
+            box-shadow: var(--sombra);
             overflow: hidden;
         }
 
         .header {
-            background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-escura) 100%);
-            color: white;
-            padding: 30px;
+            background: var(--surface);
+            color: var(--ink);
+            padding: 24px 20px 18px;
             text-align: center;
+            border-bottom: 1px solid var(--line);
         }
 
         .header img {
@@ -69,14 +106,17 @@
         }
 
         .header h1 {
-            font-size: 26px;
+            font-size: 22px;
+            line-height: 1.2;
             font-weight: 700;
-            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+            text-wrap: balance;
+            margin-bottom: 6px;
         }
 
         .header p {
             font-size: 14px;
-            opacity: 0.9;
+            color: var(--ink-2);
         }
 
         .clima-topo {
@@ -88,132 +128,127 @@
             max-width: 700px;
             margin: 14px auto 0;
             text-align: center;
-            font-size: 12px;
-            color: rgba(255,255,255,0.85);
+            font-size: 13px;
+            color: var(--ink-2);
             display: none;
         }
 
         .mini-barras { margin-top: 12px; }
         .mini-barra-linha { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-        .mini-barra-nome { flex: 0 0 170px; font-size: 12px; color: #555; }
-        .mini-barra-trilha { flex: 1; height: 12px; background: #f0f0f0; border-radius: 6px; overflow: hidden; }
-        .mini-barra-preenchida { height: 100%; border-radius: 6px; background: var(--cor-secundaria); min-width: 2px; transition: width .3s; }
-        .mini-barra-num { flex: 0 0 22px; font-size: 12px; color: #888; text-align: right; }
+        .mini-barra-nome { flex: 0 0 170px; font-size: 13px; color: var(--ink-2); }
+        .mini-barra-trilha { flex: 1; height: 12px; background: var(--surface-2); border-radius: var(--raio-sm); overflow: hidden; }
+        .mini-barra-preenchida { height: 100%; border-radius: var(--raio-sm); background: var(--accent); min-width: 2px; }
+        .mini-barra-num { flex: 0 0 26px; font-size: 13px; color: var(--ink-3); text-align: right; }
         @media (max-width: 480px) { .mini-barra-nome { flex-basis: 120px; } }
 
         .config-bar {
-            background: #f5f5f5;
-            padding: 15px;
+            background: var(--surface-2);
+            padding: 10px 16px;
             display: flex;
             gap: 10px;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid var(--line);
         }
 
         .config-btn {
-            padding: 8px 15px;
-            border: none;
-            background: var(--cor-primaria);
-            color: white;
-            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 6px 14px;
+            border: 1px solid var(--line-ctl);
+            background: var(--surface);
+            color: var(--ink);
+            border-radius: var(--raio-sm);
             cursor: pointer;
-            font-size: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background var(--dur-rapida) var(--ease);
         }
 
         .config-btn:hover {
-            background: var(--cor-primaria-escura);
+            background: var(--accent-soft);
         }
 
         .content {
-            padding: 30px;
+            padding: 20px 16px;
         }
 
         .tela {
             display: none;
         }
 
+        /* Uma única resposta de movimento ao trocar de tela (180 ms),
+           sem entrada em cascata dos blocos. */
         .tela.ativa {
             display: block;
-            animation: telaEntra 0.45s cubic-bezier(0.22, 0.9, 0.36, 1);
+            animation: telaEntra var(--dur-media) var(--ease);
         }
 
         @keyframes telaEntra {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: none; }
         }
 
-        /* Entrada em cascata das perguntas da tela ativa: cada bloco chega
-           alguns milissegundos depois do anterior. A partir do oitavo, todos
-           usam o mesmo atraso — quem rola até lá já os encontra parados. */
-        .tela.ativa .form-group,
-        .tela.ativa .resultado-card {
-            animation: itemEntra 0.5s cubic-bezier(0.22, 0.9, 0.36, 1) backwards;
-        }
-        .tela.ativa .form-group:nth-child(n) { animation-delay: 0.28s; }
-        .tela.ativa .form-group:nth-child(1) { animation-delay: 0.04s; }
-        .tela.ativa .form-group:nth-child(2) { animation-delay: 0.08s; }
-        .tela.ativa .form-group:nth-child(3) { animation-delay: 0.12s; }
-        .tela.ativa .form-group:nth-child(4) { animation-delay: 0.16s; }
-        .tela.ativa .form-group:nth-child(5) { animation-delay: 0.20s; }
-        .tela.ativa .form-group:nth-child(6) { animation-delay: 0.24s; }
-        .tela.ativa .resultado-card:nth-child(n) { animation-delay: 0.45s; }
-        .tela.ativa .resultado-card:nth-child(1) { animation-delay: 0.10s; }
-        .tela.ativa .resultado-card:nth-child(2) { animation-delay: 0.17s; }
-        .tela.ativa .resultado-card:nth-child(3) { animation-delay: 0.24s; }
-        .tela.ativa .resultado-card:nth-child(4) { animation-delay: 0.31s; }
-        .tela.ativa .resultado-card:nth-child(5) { animation-delay: 0.38s; }
-
-        @keyframes itemEntra {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: none; }
-        }
-
-        /* Acessibilidade: quem pediu menos movimento no sistema operacional
-           recebe as telas sem animação (e sem confete, tratado no código). */
         @media (prefers-reduced-motion: reduce) {
-            .tela.ativa, .tela.ativa .form-group, .tela.ativa .resultado-card {
+            .tela.ativa {
                 animation: none;
             }
         }
 
         .tela h2 {
-            color: var(--cor-primaria);
-            margin-bottom: 20px;
-            font-size: 20px;
+            color: var(--ink);
+            margin-bottom: 16px;
+            font-size: 18px;
+            line-height: 1.3;
+            font-weight: 700;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
-            color: #333;
+            margin-bottom: 6px;
+            color: var(--ink);
+            font-size: 13px;
             font-weight: 500;
         }
 
         .form-group input,
         .form-group select {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--line-ctl);
+            border-radius: var(--raio-sm);
+            background: var(--surface);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 16px;
         }
+
+        .form-group input::placeholder { color: var(--ink-3); }
 
         /* A regra acima é para campos de texto. Rádios e caixas de seleção
            também são <input> e, dentro de um .form-group, herdavam largura de
-           100% e 12px de padding — o círculo virava um bloco gigante e o texto
+           100% e 12px de padding: o círculo virava um bloco gigante e o texto
            da alternativa ficava espremido na lateral. */
         .form-group input[type="radio"],
         .form-group input[type="checkbox"] {
             width: auto;
+            min-height: 0;
             padding: 0;
             border: none;
             flex: 0 0 auto;
             /* Sem isto o flex estica o círculo na vertical quando o texto da
                alternativa ocupa mais de uma linha, e ele vira uma elipse. */
             align-self: flex-start;
+        }
+
+        .form-group input[type="color"] {
+            padding: 4px;
         }
 
         .opcoes {
@@ -223,23 +258,39 @@
         }
 
         .opcao {
+            position: relative;
             display: flex;
             gap: 10px;
-            padding: 12px;
-            border: 2px solid #eee;
-            border-radius: 5px;
+            padding: 12px 40px 12px 12px;
+            border: 1px solid var(--line-ctl);
+            border-radius: var(--raio-sm);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background var(--dur-rapida) var(--ease), border-color var(--dur-rapida) var(--ease);
         }
 
         .opcao:hover {
-            background: #f9f9f9;
-            border-color: var(--cor-secundaria);
+            background: var(--accent-soft);
+            border-color: var(--accent);
         }
 
+        /* Selecionada: fundo suave, borda de 2 px (sem mexer no layout) e o
+           sinal de marcado, para o estado nunca depender só da cor. */
         .opcao.selecionada {
-            background: var(--cor-secundaria-suave);
-            border-color: var(--cor-secundaria);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+
+        .opcao.selecionada::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 14px;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            -webkit-mask: var(--ic-ok) center / contain no-repeat;
+            mask: var(--ic-ok) center / contain no-repeat;
         }
 
         .opcao input[type="radio"] {
@@ -259,36 +310,34 @@
 
         .escala-btn {
             flex: 1;
+            min-height: 44px;
             padding: 10px;
-            border: 1px solid #ddd;
-            background: white;
+            border: 1px solid var(--line-ctl);
+            background: var(--surface);
+            color: var(--ink);
             cursor: pointer;
-            border-radius: 5px;
-            font-weight: bold;
-            transition: all 0.2s;
+            border-radius: var(--raio-sm);
+            font-family: inherit;
+            font-weight: 700;
+            transition: background var(--dur-rapida) var(--ease);
         }
 
-        .escala-btn:hover {
-            background: var(--cor-secundaria);
-            color: white;
-            border-color: var(--cor-secundaria);
-        }
-
+        .escala-btn:hover,
         .escala-btn.selecionado {
-            background: var(--cor-secundaria);
-            color: white;
-            border-color: var(--cor-secundaria);
+            background: var(--accent);
+            color: var(--on-accent);
+            border-color: var(--accent);
         }
 
         .blocos-eneagrama {
-            background: #f5f5f5;
+            background: var(--surface-2);
             padding: 15px;
-            border-radius: 5px;
+            border-radius: var(--raio-sm);
             margin-bottom: 15px;
         }
 
         .blocos-eneagrama h4 {
-            color: #333;
+            color: var(--ink);
             margin-bottom: 10px;
         }
 
@@ -302,21 +351,22 @@
             flex: 1;
             min-width: 45%;
             padding: 10px;
-            border: 2px solid #ddd;
-            background: white;
-            border-radius: 5px;
+            border: 1px solid var(--line-ctl);
+            background: var(--surface);
+            border-radius: var(--raio-sm);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background var(--dur-rapida) var(--ease);
         }
 
         .bloco-opcao:hover {
-            border-color: var(--cor-secundaria);
-            background: #f9f9f9;
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .bloco-opcao.selecionada {
-            background: var(--cor-secundaria-suave);
-            border-color: var(--cor-secundaria);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent);
         }
 
         .bloco-opcao input[type="radio"] {
@@ -327,91 +377,122 @@
         .botoes {
             display: flex;
             gap: 10px;
-            margin-top: 30px;
+            margin-top: 24px;
         }
 
         .btn {
             flex: 1;
-            padding: 14px;
-            border: none;
-            border-radius: 5px;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid transparent;
+            border-radius: var(--raio-sm);
             cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: all 0.2s;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background var(--dur-rapida) var(--ease);
         }
 
+        /* Setas dos botões: máscara SVG (sem glifo no texto). */
+        .btn-seta-dir::after,
+        .btn-seta-esq::before {
+            content: "";
+            width: 16px;
+            height: 16px;
+            background: currentColor;
+        }
+        .btn-seta-dir::after { -webkit-mask: var(--ic-dir) center / contain no-repeat; mask: var(--ic-dir) center / contain no-repeat; }
+        .btn-seta-esq::before { -webkit-mask: var(--ic-esq) center / contain no-repeat; mask: var(--ic-esq) center / contain no-repeat; }
+
+        .btn svg.i { width: 16px; height: 16px; }
+
         .btn-primario {
-            background: var(--cor-secundaria);
-            color: white;
+            background: var(--accent);
+            color: var(--on-accent);
         }
 
         .btn-primario:hover {
-            background: var(--cor-secundaria-escura);
+            background: var(--accent-strong);
         }
 
         .btn-secundario {
-            background: #ddd;
-            color: #333;
+            background: var(--surface);
+            color: var(--ink);
+            border-color: var(--line-ctl);
         }
 
         .btn-secundario:hover {
-            background: #ccc;
+            background: var(--surface-2);
+        }
+
+        /* Botão desabilitado nunca fica mudo: o aviso de versão (.bloqueio-versao)
+           explica o motivo logo acima. */
+        .btn[disabled] {
+            opacity: .55;
+            cursor: not-allowed;
         }
 
         .progresso {
-            background: #f5f5f5;
+            background: var(--surface-2);
             height: 8px;
-            border-radius: 4px;
+            border-radius: var(--raio-sm);
             overflow: hidden;
             margin-bottom: 20px;
         }
 
+        /* A barra cresce por transform (scaleX), não por largura. */
         .progresso-barra {
-            background: var(--cor-secundaria);
+            background: var(--accent);
             height: 100%;
-            width: 0%;
-            transition: width 0.6s cubic-bezier(0.22, 0.9, 0.36, 1);
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform var(--dur-lenta) var(--ease);
         }
 
         .resultado {
-            background: #f9f9f9;
-            padding: 20px;
-            border-radius: 5px;
             margin-top: 20px;
         }
 
         .resultado-card {
-            background: white;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border-left: 4px solid var(--cor-secundaria);
+            background: var(--surface);
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--raio);
+            margin-bottom: 12px;
         }
 
         .resultado-card h3 {
-            color: var(--cor-primaria);
-            margin-bottom: 10px;
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.3;
+            font-weight: 700;
+            margin-bottom: 8px;
         }
 
         .resultado-card p {
-            color: #666;
+            color: var(--ink-2);
             line-height: 1.6;
         }
 
         .loading {
             text-align: center;
-            padding: 40px;
+            padding: 40px 16px;
         }
 
+        /* Indicador de espera da análise. Girar é o sinal de "trabalhando", não enfeite. */
         .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid var(--cor-secundaria);
+            border: 3px solid var(--surface-2);
+            border-top: 3px solid var(--accent);
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
+            margin: 0 auto 16px;
         }
 
         @keyframes spin {
@@ -419,103 +500,175 @@
             100% { transform: rotate(360deg); }
         }
 
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
+        @media (prefers-reduced-motion: reduce) {
+            .spinner { animation: none; }
+        }
+
+        /* Diálogo de personalização: elemento nativo <dialog> (foco preso, Esc fecha). */
+        dialog.modal {
+            border: none;
+            padding: 0;
+            background: transparent;
+            color: var(--ink);
+            width: min(500px, calc(100vw - 24px));
+            max-width: none;
+            max-height: calc(100vh - 24px);
+            margin: auto;
+            overflow: visible;
+        }
+
+        dialog.modal::backdrop {
+            background: rgba(0, 0, 0, 0.5);
         }
 
         .modal-content {
-            background: white;
-            width: 90%;
-            max-width: 500px;
-            margin: 100px auto;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            padding: 24px 20px 20px;
+            border-radius: var(--raio);
+            box-shadow: var(--sombra-dialogo);
+            max-height: calc(100vh - 24px);
+            overflow-y: auto;
         }
 
         .modal-content h3 {
-            color: var(--cor-primaria);
-            margin-bottom: 20px;
+            color: var(--ink);
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 36px 16px 0;
         }
 
         .modal-content .form-group {
             margin-bottom: 15px;
         }
 
-        .modal-content button {
-            width: 100%;
-            padding: 12px;
-            background: var(--cor-secundaria);
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
+        .modal-acoes {
+            display: flex;
+            gap: 10px;
         }
+
+        .modal-acoes button {
+            flex: 1;
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: var(--raio-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--line-ctl);
+            background: var(--surface);
+            color: var(--ink);
+        }
+
+        .modal-acoes button:hover { background: var(--surface-2); }
+
+        .modal-acoes .btn-confirma {
+            background: var(--accent);
+            color: var(--on-accent);
+            border-color: var(--accent);
+        }
+
+        .modal-acoes .btn-confirma:hover { background: var(--accent-strong); }
 
         .fechar-modal {
             position: absolute;
-            top: 10px;
-            right: 15px;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--ink-2);
+            border-radius: var(--raio-sm);
             cursor: pointer;
-            font-size: 28px;
-            color: #999;
         }
 
+        .fechar-modal:hover { background: var(--surface-2); color: var(--ink); }
+
+        .nota-modal {
+            font-size: 13px;
+            color: var(--ink-2);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .campos-lado { display: flex; gap: 10px; }
+        .campos-lado .form-group { flex: 1; }
+
+        /* Avisos em linha: ícone + texto, fundo suave, sem faixa lateral colorida. */
         .mensagem {
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
+            padding: 12px 14px 12px 42px;
+            border-radius: var(--raio-sm);
+            margin-bottom: 16px;
             display: none;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .mensagem::before,
+        .modulo-intro::before,
+        .alerta-qualidade::before,
+        .retomar::before,
+        .bloqueio-versao::before {
+            content: "";
+            position: absolute;
+            left: 14px;
+            top: 13px;
+            width: 18px;
+            height: 18px;
+            background: currentColor;
+            -webkit-mask: var(--ic-info) center / contain no-repeat;
+            mask: var(--ic-info) center / contain no-repeat;
         }
 
         .mensagem.sucesso {
-            background: #c8e6c9;
-            color: #2e7d32;
+            background: var(--good-soft);
+            color: var(--good);
             display: block;
         }
+        .mensagem.sucesso::before { -webkit-mask-image: var(--ic-ok); mask-image: var(--ic-ok); }
 
         .mensagem.erro {
-            background: #ffcdd2;
-            color: #c62828;
+            background: var(--crit-soft);
+            color: var(--crit);
             display: block;
         }
+        .mensagem.erro::before { -webkit-mask-image: var(--ic-erro); mask-image: var(--ic-erro); }
 
-        /* ===== v2.0 — blocos DISC, avisos e selos ===== */
+        /* ===== v2.0: blocos DISC, avisos e selos ===== */
         .modulo-intro {
-            background: var(--cor-secundaria-suave);
-            border-left: 4px solid var(--cor-secundaria);
-            padding: 12px 14px;
-            border-radius: 5px;
+            position: relative;
+            background: var(--accent-soft);
+            color: var(--ink);
+            padding: 12px 14px 12px 42px;
+            border-radius: var(--raio-sm);
             margin-bottom: 18px;
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.6;
-            color: #333;
         }
+        .modulo-intro::before { color: var(--accent-strong); }
 
         .disc-bloco {
-            background: #f5f5f5;
+            background: var(--surface-2);
             padding: 15px;
-            border-radius: 5px;
+            border-radius: var(--raio-sm);
             margin-bottom: 15px;
         }
 
         .disc-bloco h4 {
-            color: #333;
+            color: var(--ink);
             margin-bottom: 4px;
             font-size: 14px;
         }
 
         .disc-legenda {
-            font-size: 12px;
-            color: #666;
+            font-size: 13px;
+            color: var(--ink-2);
             margin-bottom: 10px;
         }
 
@@ -524,9 +677,9 @@
             grid-template-columns: 1fr auto auto;
             gap: 8px;
             align-items: center;
-            background: white;
-            border: 2px solid #eee;
-            border-radius: 5px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--raio-sm);
             padding: 8px 10px;
             margin-bottom: 6px;
         }
@@ -536,86 +689,100 @@
         }
 
         .disc-btn {
-            border: 1px solid #ddd;
-            background: white;
-            border-radius: 5px;
+            border: 1px solid var(--line-ctl);
+            background: var(--surface);
+            color: var(--ink);
+            border-radius: var(--raio-sm);
             padding: 6px 14px;
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            transition: all 0.2s;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background var(--dur-rapida) var(--ease);
         }
 
         .disc-btn:hover {
-            border-color: var(--cor-secundaria);
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .disc-btn.mais-ativo {
-            background: var(--cor-secundaria);
-            border-color: var(--cor-secundaria);
-            color: white;
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--on-accent);
+            font-weight: 700;
         }
 
         .disc-btn.menos-ativo {
-            background: #777;
-            border-color: #777;
-            color: white;
+            background: var(--ink-2);
+            border-color: var(--ink-2);
+            color: var(--surface);
+            font-weight: 700;
         }
 
         .item-atencao {
-            border: 2px dashed #ccc;
+            border: 1px dashed var(--line-ctl);
         }
 
         .alerta-qualidade {
-            background: #fff8e1;
-            border-left: 4px solid #f9a825;
-            padding: 10px 12px;
-            border-radius: 5px;
-            font-size: 12px;
-            color: #7a5c00;
+            position: relative;
+            background: var(--attn-soft);
+            padding: 10px 12px 10px 42px;
+            border-radius: var(--raio-sm);
+            font-size: 13px;
+            color: var(--attn);
             margin-bottom: 12px;
         }
+        .alerta-qualidade::before { top: 11px; -webkit-mask-image: var(--ic-alerta); mask-image: var(--ic-alerta); }
 
         .aviso-instrumento {
-            font-size: 11px;
-            color: #777;
+            font-size: 13px;
+            color: var(--ink-3);
             line-height: 1.6;
             margin-top: 20px;
             padding-top: 12px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--line);
         }
 
         .selo-versao {
             display: inline-block;
-            font-size: 11px;
-            color: #666;
-            background: #f0f0f0;
-            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-2);
+            background: var(--surface-2);
+            border-radius: var(--raio-pilula);
             padding: 2px 10px;
             margin-left: 6px;
         }
 
         .retomar {
-            background: #e8f5e9;
-            border-left: 4px solid #43a047;
-            padding: 12px 14px;
-            border-radius: 5px;
+            position: relative;
+            background: var(--info-soft);
+            padding: 12px 14px 12px 42px;
+            border-radius: var(--raio-sm);
             margin-bottom: 18px;
-            font-size: 13px;
-            color: #1b5e20;
+            font-size: 14px;
+            color: var(--info);
         }
 
         .retomar button {
-            border: none;
-            background: #43a047;
-            color: white;
-            border-radius: 5px;
+            border: 1px solid var(--info);
+            background: transparent;
+            color: var(--info);
+            border-radius: var(--raio-sm);
+            min-height: 36px;
             padding: 6px 14px;
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
             margin-right: 6px;
             margin-top: 8px;
+        }
+
+        .retomar button.retomar-principal {
+            background: var(--info);
+            color: var(--info-soft);
         }
 
         @media (max-width: 600px) {
@@ -626,9 +793,6 @@
             }
             .disc-btn {
                 padding: 8px 10px;
-                font-size: 11px;
-            }
-            .disc-palavra {
                 font-size: 13px;
             }
         }
@@ -639,29 +803,27 @@
             justify-content: space-between;
             align-items: baseline;
             gap: 10px;
-            margin-bottom: 6px;
-            font-size: 12px;
-            color: #777;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--ink-3);
             font-variant-numeric: tabular-nums;
         }
 
         .passo-modulo {
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            font-weight: 600;
-            color: var(--cor-secundaria-escura);
+            font-weight: 500;
+            color: var(--accent-strong);
         }
 
         .passo-pergunta {
-            color: var(--cor-primaria);
-            font-size: 19px;
+            color: var(--ink);
+            font-size: 18px;
             line-height: 1.35;
             margin-bottom: 8px;
         }
 
         .passo-nota {
             font-size: 13px;
-            color: #666;
+            color: var(--ink-2);
             margin-bottom: 16px;
             line-height: 1.5;
         }
@@ -671,32 +833,28 @@
             text-align: left;
             font: inherit;
             color: inherit;
-            background: white;
+            background: var(--surface);
             width: 100%;
             line-height: 1.45;
             min-height: 48px;
         }
 
-        .opcao:focus-visible,
-        .disc-btn:focus-visible {
-            outline: 3px solid var(--cor-secundaria);
-            outline-offset: 2px;
-        }
+        .opcao.selecionada { background: var(--accent-soft); }
 
         .opcao-titulo {
             display: block;
-            font-weight: 600;
+            font-weight: 500;
             margin-bottom: 2px;
         }
 
         .passo-disc .disc-btn {
             min-width: 70px;
-            min-height: 40px;
+            min-height: 44px;
         }
 
         .resultado-card .nota-card {
-            font-size: 12px;
-            color: #888;
+            font-size: 13px;
+            color: var(--ink-3);
             margin-top: 8px;
         }
 
@@ -708,10 +866,11 @@
         }
 
         .chips-alt span {
-            font-size: 12px;
-            background: #f0f0f0;
-            color: #555;
-            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--surface-2);
+            color: var(--ink-2);
+            border-radius: var(--raio-pilula);
             padding: 3px 10px;
         }
 
@@ -721,31 +880,32 @@
             gap: 10px;
             align-items: flex-start;
             padding: 12px 14px;
-            border: 2px solid #e2e2e2;
-            border-radius: 8px;
+            border: 1px solid var(--line-ctl);
+            border-radius: var(--raio-sm);
             margin-bottom: 16px;
             cursor: pointer;
-            transition: all .2s;
+            transition: background var(--dur-rapida) var(--ease), border-color var(--dur-rapida) var(--ease);
         }
 
         .consentimento:hover {
-            border-color: var(--cor-secundaria);
+            border-color: var(--accent);
         }
 
         .consentimento.marcado {
-            border-color: var(--cor-secundaria);
-            background: var(--cor-secundaria-suave);
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .consentimento input {
             margin-top: 3px;
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             flex: 0 0 auto;
+            accent-color: var(--accent);
         }
 
         .consentimento label {
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.6;
             cursor: pointer;
         }
@@ -761,22 +921,22 @@
         }
 
         .bloqueio-versao {
-            background: #ffebee;
-            border-left: 4px solid #c62828;
-            border-radius: 8px;
-            padding: 13px 16px;
+            position: relative;
+            background: var(--crit-soft);
+            border-radius: var(--raio-sm);
+            padding: 12px 16px 12px 42px;
             margin-bottom: 16px;
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.6;
-            color: #8c1d1d;
+            color: var(--crit);
         }
-
+        .bloqueio-versao::before { -webkit-mask-image: var(--ic-erro); mask-image: var(--ic-erro); top: 14px; }
 
         /* ===== Eneagrama: fatores com 9 alternativas, escolhendo 2 ===== */
         .fator {
-            background: #f5f5f5;
+            background: var(--surface-2);
             padding: 15px;
-            border-radius: 5px;
+            border-radius: var(--raio-sm);
             margin-bottom: 15px;
         }
 
@@ -788,17 +948,17 @@
             margin-bottom: 10px;
         }
 
-        .fator-cabeca h4 { color: #333; }
+        .fator-cabeca h4 { color: var(--ink); }
 
         .fator-contagem {
-            font-size: 12px;
-            color: #777;
+            font-size: 13px;
+            color: var(--ink-3);
             white-space: nowrap;
         }
 
         .fator-contagem.completo {
-            color: var(--cor-primaria);
-            font-weight: 600;
+            color: var(--accent-strong);
+            font-weight: 500;
         }
 
         .ficha-opcao {
@@ -813,67 +973,122 @@
             line-height: 1.5;
             padding: 10px 12px;
             margin-bottom: 6px;
-            border: 2px solid #ddd;
-            background: white;
-            border-radius: 5px;
+            border: 1px solid var(--line-ctl);
+            background: var(--surface);
+            color: var(--ink);
+            border-radius: var(--raio-sm);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background var(--dur-rapida) var(--ease);
         }
 
         .ficha-opcao:hover {
-            border-color: var(--cor-secundaria);
-            background: #f9f9f9;
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .ficha-opcao.selecionada {
-            background: var(--cor-secundaria-suave);
-            border-color: var(--cor-secundaria);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent);
         }
 
         .ficha-numero {
-            font-size: 11px;
-            color: #888;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            font-size: 13px;
+            color: var(--ink-3);
+            border: 1px solid var(--line-ctl);
+            border-radius: var(--raio-sm);
             padding: 2px 0;
             text-align: center;
             margin-top: 1px;
         }
 
         .ficha-opcao.selecionada .ficha-numero {
-            color: var(--cor-primaria);
-            border-color: var(--cor-secundaria);
+            color: var(--accent-strong);
+            border-color: var(--accent);
         }
 
+        /* Telas de 700 px para cima ganham respiro; em 390 px o conteúdo ocupa a largura toda. */
+        @media (min-width: 700px) {
+            body { padding: 20px; }
+            .content { padding: 28px; }
+            .header { padding: 28px 28px 20px; }
+        }
     </style>
 </head>
 <body>
+    <a class="pular-conteudo" href="#conteudo">Ir para o conteúdo</a>
+    <!-- ICONES:START -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol>
+        <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+        <symbol id="i-atualiza" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+        <symbol id="i-baixa" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+        <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+        <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+        <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+        <symbol id="i-casa" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7"/><path d="M6 10v10h12V10"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-config" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+        <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1"/></symbol>
+        <symbol id="i-desce" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+        <symbol id="i-documento" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5"/></symbol>
+        <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+        <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+        <symbol id="i-erro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+        <symbol id="i-esquerda" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+        <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+        <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+        <symbol id="i-fecha" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4L4 5Z"/></symbol>
+        <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+        <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+        <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></symbol>
+        <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="i-moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/></symbol>
+        <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+        <symbol id="i-ordenar" viewBox="0 0 24 24"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></symbol>
+        <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+        <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></symbol>
+        <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+        <symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+        <symbol id="i-sem-rede" viewBox="0 0 24 24"><path d="M3 3l18 18M5 10a10 10 0 0 1 4-2.4M19 10a10 10 0 0 0-3.4-2.2M8.5 14a5 5 0 0 1 7 0M12 18v.01"/></symbol>
+        <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+        <symbol id="i-sobe" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+        <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></symbol>
+        <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></symbol>
+        <symbol id="i-vazio" viewBox="0 0 24 24"><path d="m4 13 2-8h12l2 8v6H4v-6Z"/><path d="M4 13h5l1 2h4l1-2h5"/></symbol>
+      </defs>
+    </svg>
+    <!-- ICONES:END -->
     <div id="clima-topo" class="clima-topo"></div>
 
-    <div class="container">
-        <div class="header">
+    <main class="container" id="conteudo">
+        <header class="header">
             <img id="header-logo" alt="Logo">
             <h1>Perfil Comportamental</h1>
             <p id="header-nome">Colégio</p>
-        </div>
+        </header>
 
         <div class="config-bar">
-            <button class="config-btn" onclick="abrirConfiguracoes()">⚙️ Personalizar</button>
+            <button class="config-btn" type="button" onclick="abrirConfiguracoes()"><svg class="i" aria-hidden="true"><use href="#i-config"/></svg>Personalizar</button>
         </div>
 
         <div class="content">
-            <div class="mensagem" id="mensagem"></div>
-            <div class="progresso">
+            <div class="mensagem" id="mensagem" role="status" aria-live="polite"></div>
+            <div class="progresso" id="progresso" role="progressbar" aria-label="Progresso do teste" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div class="progresso-barra" id="progressoBarra"></div>
             </div>
 
-            <div class="bloqueio-versao" id="bloqueio-versao" style="display:none"></div>
+            <div class="bloqueio-versao" id="bloqueio-versao" role="alert" style="display:none"></div>
 
             <div class="retomar" id="retomar" style="display:none">
                 Encontramos um teste seu em andamento neste navegador.
                 <br>
-                <button onclick="retomarRascunho()">Continuar de onde parei</button>
-                <button style="background:#999" onclick="descartarRascunho()">Começar do zero</button>
+                <button type="button" class="retomar-principal" onclick="retomarRascunho()">Continuar de onde parei</button>
+                <button type="button" onclick="descartarRascunho()">Começar do zero</button>
             </div>
 
             <!-- TELA 1: Identificação -->
@@ -885,15 +1100,15 @@
                     não em como gostaria de ser. Ao final, você vê o resultado na tela e recebe uma cópia por e-mail.
                 </div>
                 <div class="form-group">
-                    <label>Nome Completo *</label>
-                    <input type="text" id="nome" placeholder="Seu nome" required>
+                    <label for="nome">Nome Completo *</label>
+                    <input type="text" id="nome" placeholder="Seu nome" autocomplete="name" required>
                 </div>
                 <div class="form-group">
-                    <label>E-mail *</label>
-                    <input type="email" id="email" placeholder="seu@email.com" required>
+                    <label for="email">E-mail *</label>
+                    <input type="email" id="email" placeholder="seu@email.com" autocomplete="email" required>
                 </div>
                 <div class="form-group">
-                    <label id="label-setor">Setor *</label>
+                    <label id="label-setor" for="setor">Setor *</label>
                     <select id="setor" required>
                         <option value="">Selecione...</option>
                     </select>
@@ -909,7 +1124,7 @@
                 </div>
 
                 <div class="botoes">
-                    <button class="btn btn-primario" onclick="irParaTela(2)">Próximo →</button>
+                    <button class="btn btn-primario btn-seta-dir" type="button" onclick="irParaTela(2)">Próximo</button>
                 </div>
             </div>
 
@@ -918,15 +1133,15 @@
             <div class="tela" id="tela2">
                 <div id="passo" aria-live="polite"></div>
                 <div class="botoes">
-                    <button class="btn btn-secundario" onclick="voltarPasso()">← Anterior</button>
-                    <button class="btn btn-primario" id="btn-avancar" onclick="avancarPasso()">Próximo →</button>
+                    <button class="btn btn-secundario btn-seta-esq" type="button" onclick="voltarPasso()">Anterior</button>
+                    <button class="btn btn-primario btn-seta-dir" type="button" id="btn-avancar" onclick="avancarPasso()">Próximo</button>
                 </div>
             </div>
 
             <!-- TELA 11: Carregamento -->
             <div class="tela" id="tela11">
-                <div class="loading">
-                    <div class="spinner"></div>
+                <div class="loading" role="status" aria-live="polite">
+                    <div class="spinner" aria-hidden="true"></div>
                     <h3>Processando seu perfil...</h3>
                     <p>Aguarde enquanto geramos sua análise pessoal.</p>
                 </div>
@@ -937,64 +1152,64 @@
                 <h2>Seu Perfil Comportamental</h2>
                 <div id="resultado-conteudo"></div>
                 <div class="botoes">
-                    <button class="btn btn-primario" onclick="baixarPDF()">⬇ Baixar PDF</button>
-                    <button class="btn btn-secundario" onclick="novaConsulta()">Novo Teste</button>
+                    <button class="btn btn-primario" type="button" onclick="baixarPDF()"><svg class="i" aria-hidden="true"><use href="#i-baixa"/></svg>Baixar PDF</button>
+                    <button class="btn btn-secundario" type="button" onclick="novaConsulta()">Novo Teste</button>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <div class="rodape" id="rodape"></div>
+    <footer class="rodape" id="rodape"></footer>
 
     <!-- Modal de Configurações / Personalização -->
-    <div class="modal" id="modalConfig">
+    <dialog class="modal" id="modalConfig" aria-labelledby="modalConfigTitulo">
         <div class="modal-content">
-            <span class="fechar-modal" onclick="fecharModal('modalConfig')">&times;</span>
-            <h3>⚙️ Personalização do Colégio</h3>
-            <p style="font-size: 12px; color: #666; margin-bottom: 15px;">
+            <button type="button" class="fechar-modal" aria-label="Fechar" onclick="fecharModal('modalConfig')"><svg class="i" aria-hidden="true"><use href="#i-fecha"/></svg></button>
+            <h3 id="modalConfigTitulo">Personalização do Colégio</h3>
+            <p class="nota-modal">
                 As alterações feitas aqui valem para <strong>este navegador</strong> (pré-visualização).
                 Para valer para todos que acessarem o site, edite o arquivo <code>config.js</code> do repositório.
             </p>
             <div class="form-group">
-                <label>Nome da Instituição</label>
+                <label for="cfg-nome">Nome da Instituição</label>
                 <input type="text" id="cfg-nome" placeholder="Colégio Exemplo">
             </div>
             <div class="form-group">
-                <label>Subtítulo do cabeçalho</label>
+                <label for="cfg-subtitulo">Subtítulo do cabeçalho</label>
                 <input type="text" id="cfg-subtitulo" placeholder="Avaliação de Perfil Comportamental">
             </div>
             <div class="form-group">
-                <label>URL da Logo (opcional)</label>
+                <label for="cfg-logo">URL da Logo (opcional)</label>
                 <input type="text" id="cfg-logo" placeholder="https://...">
             </div>
-            <div style="display: flex; gap: 10px;">
-                <div class="form-group" style="flex:1">
-                    <label>Cor primária</label>
-                    <input type="color" id="cfg-cor-primaria" style="width:100%; height: 42px; padding: 4px;">
+            <div class="campos-lado">
+                <div class="form-group">
+                    <label for="cfg-cor-primaria">Cor primária</label>
+                    <input type="color" id="cfg-cor-primaria">
                 </div>
-                <div class="form-group" style="flex:1">
-                    <label>Cor de destaque</label>
-                    <input type="color" id="cfg-cor-secundaria" style="width:100%; height: 42px; padding: 4px;">
+                <div class="form-group">
+                    <label for="cfg-cor-secundaria">Cor de destaque</label>
+                    <input type="color" id="cfg-cor-secundaria">
                 </div>
             </div>
             <div class="form-group">
-                <label>URL do Apps Script (planilha + IA + e-mail)</label>
+                <label for="cfg-url-script">URL do Apps Script (planilha + IA + e-mail)</label>
                 <input type="text" id="cfg-url-script" placeholder="https://script.google.com/macros/s/.../exec">
             </div>
             <div class="form-group">
-                <label>E-mail do Gestor (recebe cópia dos resultados)</label>
+                <label for="cfg-email-gestor">E-mail do Gestor (recebe cópia dos resultados)</label>
                 <input type="email" id="cfg-email-gestor" placeholder="gestor@colegio.com.br">
             </div>
             <div class="form-group">
-                <label>Rodapé (opcional)</label>
-                <input type="text" id="cfg-rodape" placeholder="© Colégio Exemplo — Recursos Humanos">
+                <label for="cfg-rodape">Rodapé (opcional)</label>
+                <input type="text" id="cfg-rodape" placeholder="© Colégio Exemplo · Recursos Humanos">
             </div>
-            <div style="display: flex; gap: 10px;">
-                <button style="background: #ddd; color: #333;" onclick="restaurarPadrao()">Restaurar padrão</button>
-                <button onclick="salvarConfiguracoes()">Salvar</button>
+            <div class="modal-acoes">
+                <button type="button" onclick="restaurarPadrao()">Restaurar padrão</button>
+                <button type="button" class="btn-confirma" onclick="salvarConfiguracoes()">Salvar</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <script>
         // ============================================================
@@ -1037,8 +1252,11 @@
             nome: "Colégio",
             subtitulo: "Avaliação de Perfil Comportamental",
             logoUrl: "",
-            corPrimaria: "#0f5c56",
-            corSecundaria: "#0b4741",
+            // Marca v2: "cms" (verde-petróleo), "bni" (vermelho) ou "personalizada" (acento = corSecundaria).
+            marca: "cms",
+            // Cores de marca da organização: vão para o e-mail e o PDF (fora do tema da tela). hex-ok: valor de marca
+            corPrimaria: "#0f5c56", // hex-ok
+            corSecundaria: "#0a4642", // hex-ok
             urlAppsScript: "",
             emailGestor: "",
             rodape: "",
@@ -1087,11 +1305,20 @@
         }
 
         function aplicarBranding() {
-            const raiz = document.documentElement.style;
-            raiz.setProperty("--cor-primaria", branding.corPrimaria);
-            raiz.setProperty("--cor-secundaria", branding.corSecundaria);
+            // Padrão v2: o acento vem dos tokens (marca CMS ou BNI, escolhida em tema.js pelo config.js).
+            // Só vira cor própria quando a marca é "personalizada" ou quando a pessoa trocou a cor no
+            // diálogo Personalizar (valor diferente do config.js; as cores antigas salvas nesse diálogo
+            // contam como "não trocou", senão prenderiam o navegador numa cor velha).
+            const base = window.CONFIG_ESCOLA || {};
+            const COR_LEGADA = ["#0b4741", "#e04b60"]; // hex-ok: padrões anteriores do config.js
+            const trocou = branding.corSecundaria !== (base.corSecundaria || BRANDING_PADRAO.corSecundaria) &&
+                COR_LEGADA.indexOf(String(branding.corSecundaria).toLowerCase()) === -1;
+            if (window.CmsTema) {
+                const marcaEf = base.marca ? branding.marca : window.CmsTema.marcaEfetiva(base);
+                window.CmsTema.corPersonalizada(marcaEf === "personalizada" || trocou ? branding.corSecundaria : "");
+            }
 
-            document.title = "Perfil Comportamental — " + branding.nome;
+            document.title = "Perfil Comportamental · " + branding.nome;
             document.getElementById("header-nome").textContent = branding.nome +
                 (branding.subtitulo ? " · " + branding.subtitulo : "");
 
@@ -1215,7 +1442,7 @@
                     if (!d || !d.versao) {
                         bloquearPorVersao(
                             "<strong>Sistema em manutenção.</strong> O servidor respondeu, mas não informou a versão. " +
-                            "Avise a coordenação antes de responder — as respostas podem não ser gravadas corretamente."
+                            "Avise a coordenação antes de responder: as respostas podem não ser gravadas corretamente."
                         );
                         return;
                     }
@@ -1243,6 +1470,8 @@
         document.addEventListener("DOMContentLoaded", function () {
             carregarBranding();
             aplicarBranding();
+            // Alternador de tema: a barra superior traz o dela; sem barra, entra na faixa de personalização.
+            if (window.CmsTema) window.CmsTema.garantirBotao(".config-bar", "config-btn");
             aplicarPrivacidade();
             verificarRascunho();
             atualizarProgresso();
@@ -1366,7 +1595,7 @@
 
             ligarPasso(p);
             const ultimo = ativos[ativos.length - 1] === p;
-            document.getElementById("btn-avancar").textContent = ultimo ? "Enviar →" : "Próximo →";
+            document.getElementById("btn-avancar").textContent = ultimo ? "Enviar" : "Próximo";
             atualizarProgresso();
         }
 
@@ -1578,7 +1807,8 @@
                 const feitos = ativos.filter(passoRespondido).length;
                 fracao = feitos / (ativos.length + 1); // +1: a identificação conta como etapa
             }
-            document.getElementById("progressoBarra").style.width = (fracao * 100) + "%";
+            document.getElementById("progressoBarra").style.transform = "scaleX(" + fracao + ")";
+            document.getElementById("progresso").setAttribute("aria-valuenow", String(Math.round(fracao * 100)));
         }
 
         // ===== VALIDAÇÃO =====
@@ -1863,12 +2093,12 @@
                     <div class="resultado-card"><h3>Como Comunicar</h3><p>${escaparHtml(ia.como_comunicar)}</p></div>
                     <div class="resultado-card"><h3>Como Motivar</h3><p>${escaparHtml(ia.como_motivar)}</p></div>
                     <div class="resultado-card"><h3>Evitar Atrito</h3><p>${escaparHtml(ia.evitar_atrito)}</p></div>
-                    ${ia.personagem ? `<div class="resultado-card"><h3>🎬 Personagem do cinema com o seu perfil</h3><p><strong>${escaparHtml(ia.personagem)}</strong>${ia.personagem_obra ? " (" + escaparHtml(ia.personagem_obra) + ")" : ""}</p>${ia.personagem_motivo ? `<p style="font-size:13px">${escaparHtml(ia.personagem_motivo)}</p>` : ""}</div>` : ""}
+                    ${ia.personagem ? `<div class="resultado-card"><h3>Personagem do cinema com o seu perfil</h3><p><strong>${escaparHtml(ia.personagem)}</strong>${ia.personagem_obra ? " (" + escaparHtml(ia.personagem_obra) + ")" : ""}</p>${ia.personagem_motivo ? `<p style="font-size:13px">${escaparHtml(ia.personagem_motivo)}</p>` : ""}</div>` : ""}
                 `;
             } else {
                 html += `
                     <div class="resultado-card">
-                        <p style="font-size: 13px; color: #666;">A análise escrita não pôde ser gerada agora, mas suas respostas foram registradas normalmente.</p>
+                        <p class="nota-card">A análise escrita não pôde ser gerada agora, mas suas respostas foram registradas normalmente.</p>
                     </div>
                 `;
             }
@@ -1914,9 +2144,10 @@
 
             const estilos = getComputedStyle(document.documentElement);
             const cores = [
-                estilos.getPropertyValue("--cor-primaria").trim() || "#0f5c56",
-                estilos.getPropertyValue("--cor-secundaria").trim() || "#0F6E56",
-                "#F2B705", "#E8E5DC"
+                estilos.getPropertyValue("--accent").trim(),
+                estilos.getPropertyValue("--accent-strong").trim(),
+                estilos.getPropertyValue("--ouro").trim(),
+                estilos.getPropertyValue("--prata").trim()
             ];
 
             const canvas = document.createElement("canvas");
@@ -1981,6 +2212,8 @@
                 return;
             }
             const cor = branding.corPrimaria;
+            // Paleta do PDF: vai para o papel, então é sempre clara e independe do tema da tela.
+            const PAPEL = { texto: "#222222", medio: "#555555", suave: "#666666", linha: "#dddddd" }; // hex-ok
             const logoHtml = branding.logoUrl ? `<img src="${escaparHtml(branding.logoUrl)}" alt="Logo" style="max-height:56px;max-width:200px;margin-bottom:8px">` : "";
 
             const listaLing = paresLinguagem(perfil.linguagem).map(function (p) { return p.nome + ": " + p.rotulo; }).join(" · ");
@@ -1989,15 +2222,15 @@
             win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
                 <title>Perfil Comportamental - ${escaparHtml(dadosFormulario.nome)}</title>
                 <style>
-                    body { font-family: 'Google Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #222; max-width: 720px; margin: 30px auto; padding: 0 20px; }
+                    body { font-family: 'Google Sans', 'Segoe UI', system-ui, sans-serif; color: ${PAPEL.texto}; max-width: 720px; margin: 30px auto; padding: 0 20px; }
                     .topo { text-align: center; border-bottom: 3px solid ${cor}; padding-bottom: 15px; margin-bottom: 25px; }
                     .topo h1 { color: ${cor}; font-size: 24px; margin-bottom: 4px; }
-                    .topo p { color: #666; font-size: 13px; }
-                    h2 { color: ${cor}; font-size: 15px; margin: 22px 0 6px; border-left: 4px solid ${cor}; padding-left: 8px; }
+                    .topo p { color: ${PAPEL.suave}; font-size: 13px; }
+                    h2 { color: ${cor}; font-size: 15px; margin: 22px 0 6px; border-bottom: 1px solid ${PAPEL.linha}; padding-bottom: 4px; }
                     p { font-size: 13px; line-height: 1.6; }
                     .dados { font-size: 13px; margin-bottom: 10px; line-height: 1.7; }
-                    .detalhe { font-size: 12px; color: #555; }
-                    .rodape-aviso { font-size: 10px; color: #888; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 10px; line-height: 1.6; }
+                    .detalhe { font-size: 13px; color: ${PAPEL.medio}; }
+                    .rodape-aviso { font-size: 12px; color: ${PAPEL.suave}; margin-top: 30px; border-top: 1px solid ${PAPEL.linha}; padding-top: 10px; line-height: 1.6; }
                     @media print { body { margin: 10mm auto; } }
                 </style></head><body>
                 <div class="topo">${logoHtml}<h1>Perfil Comportamental</h1><p>${escaparHtml(branding.nome)} · ${new Date().toLocaleDateString("pt-BR")}</p></div>
@@ -2029,11 +2262,13 @@
             document.getElementById("cfg-url-script").value = branding.urlAppsScript || "";
             document.getElementById("cfg-email-gestor").value = branding.emailGestor || "";
             document.getElementById("cfg-rodape").value = branding.rodape || "";
-            document.getElementById("modalConfig").style.display = "block";
+            const dlg = document.getElementById("modalConfig");
+            if (!dlg.open) dlg.showModal();
         }
 
         function fecharModal(id) {
-            document.getElementById(id).style.display = "none";
+            const dlg = document.getElementById(id);
+            if (dlg.open) dlg.close();
         }
 
         function salvarConfiguracoes() {
@@ -2065,13 +2300,15 @@
         function mostrarMensagem(msg, tipo) {
             const el = document.getElementById("mensagem");
             el.textContent = msg;
+            el.setAttribute("role", tipo === "erro" ? "alert" : "status");
             el.className = "mensagem " + tipo;
             setTimeout(function () { el.className = "mensagem"; }, 4000);
         }
 
         window.onclick = function (e) {
+            // Clique no fundo escurecido do <dialog> (o alvo é o próprio elemento) fecha o diálogo.
             if (e.target.classList.contains("modal")) {
-                e.target.style.display = "none";
+                fecharModal(e.target.id);
             }
         }
     </script>
