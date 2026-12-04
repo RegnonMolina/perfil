@@ -255,12 +255,25 @@
 
   // ===== TEMPO ATUAL =====
 
+  // Principal: Open-Meteo. Se falhar (ex.: cota diária estourada, erro 429), usa o MET Norway.
   function obterClima(coords) {
-    var fahrenheit = cfg.unidade === "F";
     var chave = "climaAtual:" + coords.lat.toFixed(2) + "," + coords.lon.toFixed(2) + ":" + cfg.unidade;
     var salvo = lerCache(chave, VALIDADE_CLIMA);
     if (salvo) return Promise.resolve(Object.assign({}, salvo, { cidade: coords.nome || salvo.cidade }));
 
+    return buscarClimaOpenMeteo(coords)
+      .catch(function (erro) {
+        console.warn("Clima: Open-Meteo indisponível (" + erro.message + "): usando MET Norway.");
+        return buscarClimaMetNo(coords);
+      })
+      .then(function (clima) {
+        gravarCache(chave, clima);
+        return clima;
+      });
+  }
+
+  function buscarClimaOpenMeteo(coords) {
+    var fahrenheit = cfg.unidade === "F";
     var url = "https://api.open-meteo.com/v1/forecast?timezone=auto" +
       "&latitude=" + coords.lat + "&longitude=" + coords.lon +
       "&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code" +
@@ -281,8 +294,67 @@
         unidade: cfg.unidade,
         cidade: coords.nome || cfg.cidade || ""
       };
-      gravarCache(chave, clima);
       return clima;
+    });
+  }
+
+  // Reserva: MET Norway (api.met.no). Sem chave; pede identificação do cliente por
+  // User-Agent (o navegador envia o seu). Não traz sensação térmica: usa a temperatura.
+  var SIMBOLO_METNO = {
+    clearsky: 0, fair: 1, partlycloudy: 2, cloudy: 3, fog: 45,
+    lightrain: 61, rain: 63, heavyrain: 65,
+    lightrainshowers: 80, rainshowers: 81, heavyrainshowers: 82,
+    lightsnow: 71, snow: 73, heavysnow: 75,
+    lightsnowshowers: 85, snowshowers: 85, heavysnowshowers: 86
+  };
+
+  // Converte o símbolo do MET Norway (ex.: "rainshowers_day") para um código WMO da tabela TEMPO.
+  function codigoDoSimboloMetNo(simbolo) {
+    var base = (simbolo || "").replace(/_(day|night|polartwilight)$/, "");
+    if (SIMBOLO_METNO.hasOwnProperty(base)) return SIMBOLO_METNO[base];
+    if (/thunder/.test(base)) return 95;
+    if (/sleet/.test(base)) return 66;
+    if (/snow/.test(base)) return 73;
+    if (/rain/.test(base)) return 63;
+    return undefined;
+  }
+
+  function buscarClimaMetNo(coords) {
+    var url = "https://api.met.no/weatherapi/locationforecast/2.0/compact" +
+      "?lat=" + coords.lat.toFixed(4) + "&lon=" + coords.lon.toFixed(4);
+
+    return buscarJson(url).then(function (json) {
+      var serie = ((json.properties || {}).timeseries) || [];
+      if (!serie.length) throw new Error("MET Norway sem dados");
+
+      var agora = serie[0].data || {};
+      var det = (agora.instant || {}).details || {};
+      if (!isFinite(det.air_temperature)) throw new Error("MET Norway sem temperatura");
+
+      var previsao = agora.next_1_hours || agora.next_6_hours || {};
+      var simbolo = (previsao.summary || {}).symbol_code || "";
+
+      // Faixa do dia: menor e maior temperatura das próximas 24 horas.
+      var temps = serie.slice(0, 24).map(function (p) {
+        var d = ((p.data || {}).instant || {}).details || {};
+        return d.air_temperature;
+      }).filter(function (t) { return isFinite(t); });
+
+      var fahrenheit = cfg.unidade === "F";
+      function converte(c) { return Math.round(fahrenheit ? c * 9 / 5 + 32 : c); }
+
+      var temperatura = converte(det.air_temperature);
+      return {
+        temperatura: temperatura,
+        sensacao: temperatura,
+        umidade: Math.round(det.relative_humidity),
+        ehDia: !/_night$/.test(simbolo),
+        codigo: codigoDoSimboloMetNo(simbolo),
+        minima: temps.length ? converte(Math.min.apply(null, temps)) : NaN,
+        maxima: temps.length ? converte(Math.max.apply(null, temps)) : NaN,
+        unidade: cfg.unidade,
+        cidade: coords.nome || cfg.cidade || ""
+      };
     });
   }
 
