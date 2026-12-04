@@ -3,221 +3,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard — Perfis da Equipe</title>
+<title>Dashboard · Perfis da Equipe</title>
 <!-- Favicon padrão: globo (assets/favicon/). Se o config.js definir faviconUrl, aplicarBrandingDash() troca todos os ícones por ele. -->
 <link rel="icon" id="favicon" href="assets/favicon/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
-<!-- Instalável como app (PWA): mesmo manifesto do questionário; cor do tema é a do fundo escuro do painel. -->
+<!-- Instalável como app (PWA): mesmo manifesto do questionário; a cor da barra do navegador é a da barra do padrão v2. -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14181a">
+<meta name="theme-color" content="#1b2422"> <!-- hex-ok: cor da barra (--bar); a meta não aceita var() -->
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<!-- Padrão visual v2: tema (auto, claro, escuro) e marca aplicados antes da pintura, tokens do CMS/BNI. -->
+<script src="tema.js"></script>
+<link rel="stylesheet" href="tokens-v2.css">
 <script>window.MENUBAR_ATUAL = "Perfil Comportamental";</script>
 <script src="menubar.js" defer></script>
 <script src="clima.js" defer></script>
 <script src="relogio.js" defer></script>
 <style>
+/* Padrão visual v2 (CMS/BNI): cores, raios, sombras e tempos vêm dos tokens de
+   tokens-v2.css (cópia de Planilha_Mestra/_PADRAO_V2/gerados). Marca e tema
+   (auto, claro, escuro) são aplicados em <html> por tema.js. Sem hex aqui,
+   salvo a paleta do papel impresso (uma linha, marcada hex-ok). */
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --primary:#0f5c56;--primary-light:#173a37;--primary-dark:#0b4741;
-  --accent:#F4A623;--success:#3ecf8e;--success-light:#173a37;
-  --warn:#e0a634;--bg:#14181a;--surface:#1b2023;--surface2:#20262a;--border:#2a3236;
-  --text:#e8ecee;--text2:#a3adb3;--text3:#6f7a80;--r:10px;--rlg:14px;
-  --sidebar-w:220px;
-}
-body{font-family:'Google Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+:root{--sidebar-w:208px}
+body{font-family:var(--fonte);font-variant-numeric:tabular-nums;font-size:14px;background:var(--paper);color:var(--ink);min-height:100vh}
+::selection{background:var(--accent);color:var(--on-accent)}
+/* Foco visível global (os controles já não perdem o contorno). */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pular-conteudo{position:absolute;left:12px;top:-64px;z-index:2000;padding:10px 14px;background:var(--accent);color:var(--on-accent);border-radius:var(--raio-sm);font-weight:500;text-decoration:none}
+.pular-conteudo:focus{top:8px}
 .app{display:flex;min-height:100vh}
 
 /* SIDEBAR */
-.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:20px 16px;display:flex;flex-direction:column;gap:20px}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:16px}
 .sidebar-brand{display:flex;align-items:center;gap:10px}
-.sidebar-brand .icon{width:36px;height:36px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.sidebar-brand .icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
-.sidebar-brand img{max-height:36px;max-width:120px;border-radius:6px}
-.sidebar-brand-text{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
-.sidebar-brand-text small{display:block;font-size:11px;color:var(--text3);font-weight:400}
+.sidebar-brand .icon{width:36px;height:36px;background:var(--accent);border-radius:var(--raio);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-brand .icon svg{width:20px;height:20px;stroke:var(--on-accent);fill:none;stroke-width:2}
+.sidebar-brand img{max-height:36px;max-width:120px;border-radius:var(--raio-sm)}
+.sidebar-brand-text{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
+.sidebar-brand-text small{display:block;font-size:13px;color:var(--ink-3);font-weight:400}
 .sidebar-nav{display:flex;flex-direction:column;gap:2px}
-.sidebar-nav-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:var(--r);font-size:13px;font-weight:500;color:var(--text2);background:var(--primary);color:#fff}
-.sidebar-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin:4px 0 2px}
+.sidebar-nav-item{display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:var(--raio-sm);font-size:14px;font-weight:500;background:var(--accent-soft);color:var(--accent-strong)}
+.sidebar-section{font-size:13px;font-weight:400;color:var(--ink-3);margin:4px 0 2px}
 .sidebar-actions{display:flex;flex-direction:column;gap:2px}
-.sidebar-actions button{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r);font-size:13px;color:var(--text2);background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;width:100%}
-.sidebar-actions button:hover{background:var(--surface2);color:var(--text)}
-.sidebar-footer{margin-top:auto;font-size:11px;color:var(--text3);line-height:1.6;border-top:1px solid var(--border);padding-top:12px}
+.sidebar-actions button{display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:var(--raio-sm);font-size:14px;color:var(--ink-2);background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;width:100%;transition:background var(--dur-rapida) var(--ease)}
+.sidebar-actions button:hover{background:var(--surface-2);color:var(--ink)}
+.sidebar-footer{margin-top:auto;font-size:13px;color:var(--ink-3);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
+svg.i{vertical-align:-3px}
 
 /* MAIN */
-.main{flex:1;min-width:0;padding:24px 28px 60px}
-.breadcrumb{font-size:12px;color:var(--text3);margin-bottom:6px}
-.page-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:18px}
-.btn{padding:9px 18px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:none;transition:all .15s}
-.btn-white{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-.btn-white:hover{background:var(--border)}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-primary:hover{background:var(--primary-dark)}
-.btn-ghost{background:var(--surface);color:var(--text2);border:1px solid var(--border)}
-.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
-.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
-.metric-num{font-size:26px;font-weight:600;color:var(--primary)}
-.metric-lbl{font-size:11px;color:var(--text3);margin-top:2px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
-.controls select,.controls input{padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;color:var(--text);background:var(--surface);outline:none}
+.main{flex:1;min-width:0;padding:20px 20px 60px}
+.breadcrumb{font-size:13px;color:var(--ink-3);margin-bottom:6px}
+.page-title{font-size:22px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;font-weight:700;color:var(--ink);margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 14px;border-radius:var(--raio-sm);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid transparent;transition:background var(--dur-rapida) var(--ease)}
+.btn-white{background:var(--surface-2);color:var(--ink);border-color:var(--line-ctl)}
+.btn-white:hover{background:var(--line)}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-strong)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line-ctl)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.summary-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);padding:12px 14px;box-shadow:var(--sombra);min-width:0}
+.metric-num{font-size:26px;line-height:1.15;letter-spacing:-.015em;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.metric-lbl{font-size:13px;color:var(--ink-3);margin-top:2px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.controls select,.controls input{min-height:36px;padding:8px 12px;border:1px solid var(--line-ctl);border-radius:var(--raio-sm);font-size:16px;font-family:inherit;color:var(--ink);background:var(--surface)}
 .controls input{flex:1;min-width:180px}
-.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra)}
 table{width:100%;border-collapse:collapse}
-thead{background:var(--primary)}
-th{padding:12px 14px;text-align:left;font-size:11px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
-td{padding:11px 14px;font-size:13px;color:var(--text);border-top:1px solid var(--border);vertical-align:top}
-tr:hover td{background:var(--surface2)}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
-.empty{text-align:center;padding:60px 20px;color:var(--text3)}
-.empty svg{width:48px;height:48px;stroke:var(--border);fill:none;stroke-width:1.5;margin:0 auto 12px;display:block}
-.config-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:20px;margin-bottom:24px}
-.config-box h3{font-size:15px;font-weight:600;margin-bottom:14px;color:var(--text)}
+thead{background:var(--surface-2)}
+th{padding:10px 14px;text-align:left;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+td{padding:11px 14px;font-size:14px;color:var(--ink);border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tr:hover td{background:var(--accent-soft)}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Selo: pílula de 13 px com texto sempre presente. Neutro por padrão; cor só para estado (com ícone). */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:var(--raio-pilula);font-size:13px;font-weight:500;background:var(--surface-2);color:var(--ink-2)}
+.badge svg.i{width:13px;height:13px}
+.badge.atencao{background:var(--attn-soft);color:var(--attn)}
+.badge.critico{background:var(--crit-soft);color:var(--crit)}
+.badge.bom{background:var(--good-soft);color:var(--good)}
+.apoio{font-size:13px;color:var(--ink-3)}
+.empty{text-align:center;padding:48px 20px;color:var(--ink-3)}
+.empty svg{width:40px;height:40px;stroke:var(--ink-3);fill:none;stroke-width:1.5;margin:0 auto 12px;display:block}
+.empty strong{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+.empty .empty-texto{font-size:14px;color:var(--ink-2);line-height:1.6;max-width:60ch;margin:0 auto}
+.empty .btn{margin-top:14px}
+/* Esqueleto de carregamento: forma de linha de tabela, brilho de 1,3 s. */
+.esqueleto{display:block;height:16px;border-radius:var(--raio-sm);background:linear-gradient(90deg,var(--surface-2) 25%,var(--line) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:brilho 1.3s linear infinite}
+.esq-linha{padding:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+.esq-linha:first-child{border-top:none}
+@keyframes brilho{from{background-position:200% 0}to{background-position:-200% 0}}
+.config-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);padding:16px;margin-bottom:20px;box-shadow:var(--sombra)}
+.config-box h2{font-size:15px;line-height:1.3;font-weight:700;margin-bottom:14px;color:var(--ink)}
 .field{margin-bottom:12px}
-.field label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px}
-.field input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;outline:none;background:var(--surface2);color:var(--text)}
-.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,92,86,.25)}
+.field label{display:block;font-size:13px;font-weight:400;color:var(--ink);margin-bottom:5px}
+.field input,.field select{width:100%;min-height:36px;padding:8px 12px;border:1px solid var(--line-ctl);border-radius:var(--raio-sm);font-size:16px;font-family:inherit;background:var(--surface);color:var(--ink)}
+.field input[type=color]{padding:3px;height:38px}
+.field small{font-weight:400;color:var(--ink-3)}
 .grid-config{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acoes-config{display:flex;gap:10px;margin-top:4px}
 .card-view{display:none}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden}
-.pcard-header{padding:14px 16px;display:flex;align-items:center;gap:10px}
-.pcard-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
-.pcard-name{font-size:14px;font-weight:600;color:var(--text)}
-.pcard-role{font-size:11px;color:var(--text3)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra)}
+.pcard-header{padding:14px 16px;display:flex;align-items:center;gap:10px;background:var(--surface-2)}
+.pcard-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;background:var(--accent);color:var(--on-accent)}
+.pcard-name{font-size:14px;font-weight:700;color:var(--ink)}
+.pcard-role{font-size:13px;color:var(--ink-3)}
 .pcard-body{padding:0 16px 14px}
-.pcard-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
-.pcard-tip{font-size:12px;color:var(--text2);line-height:1.5;padding:8px 10px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--primary)}
+.pcard-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;margin-top:12px}
+.pcard-tip{font-size:13px;color:var(--ink-2);line-height:1.5;padding:8px 10px;background:var(--surface-2);border-radius:var(--raio-sm)}
 /* Visão compacta: mais pessoas por tela, mesmos dados dos outros modos */
-.compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.ccard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;position:relative;font-size:11px;line-height:1.45;color:var(--text2)}
+.compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);padding:9px 10px;position:relative;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .ccard.clicavel{cursor:pointer}
-.ccard.clicavel:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.ccard.sel,.pcard.sel,#tabela-body tr.sel td{border-color:var(--primary);background:var(--primary-light)}
-.ccard-nome{font-size:12px;font-weight:600;color:var(--text);padding-right:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ccard-setor{color:var(--text3);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard.sel,.pcard.sel,#tabela-body tr.sel td{border-color:var(--accent);background:var(--accent-soft)}
+.ccard-nome{font-size:14px;font-weight:700;color:var(--ink);padding-right:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard-setor{color:var(--ink-3);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ccard-linha{display:flex;gap:4px;white-space:nowrap;overflow:hidden}
-.ccard-linha b{font-weight:500;color:var(--text3);flex-shrink:0}
+.ccard-linha b{font-weight:500;color:var(--ink-3);flex-shrink:0}
 .ccard-linha span{overflow:hidden;text-overflow:ellipsis}
-.selchk{width:16px;height:16px;accent-color:var(--primary);cursor:pointer}
+.selchk{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
 .ccard .selchk,.pcard .selchk{position:absolute;top:9px;right:9px;z-index:1}
 .pcard{position:relative}
 .th-sel,.td-sel{width:34px;text-align:center}
-.sel-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px;font-size:12px;color:var(--text2)}
-.sel-bar .btn{padding:7px 12px;font-size:12px}
-.sel-bar .btn[disabled]{opacity:.45;cursor:not-allowed}
-/* Impressão dos selecionados: só #print-area é impresso, sempre em claro */
+.sel-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px;font-size:13px;color:var(--ink-2)}
+.sel-bar .btn{min-height:36px;padding:6px 12px;font-size:13px}
+/* Impressão dos selecionados: só #print-area é impresso, sempre em claro (papel). */
+#print-area{--pr-ink:#111111;--pr-linha:#bbbbbb;--pr-suave:#555555;--pr-fundo:#ffffff} /* hex-ok: paleta do papel, independe do tema */
 #print-area{display:none}
 @media print{
-  body.imprimindo{background:#fff!important}
+  body.imprimindo{background:var(--pr-fundo,white)!important}
   body.imprimindo > *:not(#print-area){display:none!important}
-  body.imprimindo #print-area{display:block!important;color:#111;font-family:'Google Sans',sans-serif;font-size:11px}
-  .pr-titulo{font-size:13px;font-weight:700;margin-bottom:8px}
+  body.imprimindo #print-area{display:block!important;color:var(--pr-ink);font-family:var(--fonte);font-size:12px}
+  .pr-titulo{font-size:14px;font-weight:700;margin-bottom:8px}
   .pr-lista{display:grid;grid-template-columns:repeat(var(--pr-cols,1),1fr);gap:8px 14px}
-  .pr-item{border:1px solid #bbb;border-radius:6px;padding:7px 9px;break-inside:avoid;page-break-inside:avoid}
-  .pr-nome{font-size:12px;font-weight:700}
-  .pr-sub{color:#555;font-size:10px;margin-bottom:4px}
+  .pr-item{border:1px solid var(--pr-linha);border-radius:var(--raio-sm);padding:7px 9px;break-inside:avoid;page-break-inside:avoid}
+  .pr-nome{font-size:13px;font-weight:700}
+  .pr-sub{color:var(--pr-suave);font-size:12px;margin-bottom:4px}
   .pr-tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-  .pr-tags span{border:1px solid #999;border-radius:10px;padding:1px 7px;font-size:10px}
+  .pr-tags span{border:1px solid var(--pr-linha);border-radius:var(--raio-pilula);padding:1px 7px;font-size:12px}
   .pr-sec{margin-top:5px}
-  .pr-sec b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#444}
+  .pr-sec b{display:block;font-size:12px;font-weight:700;color:var(--pr-suave)}
   .pr-sec p{line-height:1.4}
-  .pr-nota{margin-top:10px;font-size:9px;color:#666}
+  .pr-nota{margin-top:10px;font-size:12px;color:var(--pr-suave)}
 }
 /* Ficha da pessoa: janela aberta ao clicar numa linha ou card */
 #tabela-body tr.clicavel,.pcard.clicavel{cursor:pointer}
-#tabela-body tr.clicavel:focus-visible,.pcard.clicavel:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.ficha-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto;z-index:50}
-.ficha{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--rlg);width:100%;max-width:720px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-.ficha-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border)}
-.ficha-topo h2{font-size:18px;font-weight:600}
-.ficha-topo small{display:block;font-size:12px;color:var(--text3);margin-top:2px}
-.ficha-fechar{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:var(--r);padding:6px 12px;cursor:pointer;font-size:12px}
+.ficha-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:32px 12px;overflow-y:auto;z-index:400}
+.ficha{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--raio);width:100%;max-width:720px;box-shadow:var(--sombra-dialogo)}
+.ficha-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.ficha-topo h2{font-size:18px;font-weight:700}
+.ficha-topo small{display:block;font-size:13px;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
+.ficha-fechar{min-height:36px;border:1px solid var(--line-ctl);background:var(--surface);color:var(--ink);border-radius:var(--raio-sm);padding:6px 12px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:500}
+.ficha-fechar:hover{background:var(--surface-2)}
 .ficha-corpo{padding:16px 20px 22px}
-.ficha-aviso{background:#FAEEDA;color:#633806;border-radius:var(--r);padding:8px 10px;font-size:12px;margin-bottom:12px}
+.ficha-aviso{display:flex;gap:8px;align-items:flex-start;background:var(--attn-soft);color:var(--attn);border-radius:var(--raio-sm);padding:8px 10px;font-size:13px;margin-bottom:12px}
+.ficha-aviso svg.i{margin-top:2px}
 .ficha-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .ficha-sec{margin-top:16px}
-.ficha-sec h3{font-size:13px;font-weight:600;color:var(--primary);margin-bottom:4px}
-.ficha-sec p{font-size:13px;line-height:1.6;color:var(--text2)}
-.ficha-cinema{border-left:3px solid var(--primary);background:var(--surface2);border-radius:var(--r);padding:10px 12px}
-.ficha-nota{font-size:11px;color:var(--text3);margin-top:18px;line-height:1.5}
+.ficha-sec h3{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.ficha-sec p{font-size:14px;line-height:1.6;color:var(--ink-2)}
+.ficha-cinema{background:var(--surface-2);border-radius:var(--raio-sm);padding:10px 12px}
+.ficha-nota{font-size:13px;color:var(--ink-3);margin-top:18px;line-height:1.5}
 .view-toggle{display:flex;gap:6px}
-.view-btn{padding:7px 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:12px;color:var(--text2)}
-.view-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
-.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:16px}
-.chart-box h3{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px}
-.bar-row{display:flex;align-items:center;gap:8px;margin:0 -4px 8px;padding:2px 4px;border-radius:6px;cursor:pointer}
-.bar-row:hover{background:var(--surface2)}
-.bar-row.bar-ativa{background:var(--primary-light);box-shadow:inset 0 0 0 1px var(--primary)}
+.view-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:var(--raio-sm);border:1px solid var(--line-ctl);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)}
+.view-btn:hover{background:var(--surface-2)}
+.view-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.chart-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);padding:14px;box-shadow:var(--sombra)}
+.chart-box h2{font-size:15px;line-height:1.3;font-weight:700;color:var(--ink);margin-bottom:12px}
+.bar-row{display:flex;align-items:center;gap:8px;width:calc(100% + 8px);margin:0 -4px 6px;padding:4px;border-radius:var(--raio-sm);cursor:pointer;border:none;background:none;font:inherit;color:inherit;text-align:left}
+.bar-row:hover{background:var(--surface-2)}
+.bar-row.bar-ativa{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .metric.clicavel{cursor:pointer}
-.metric.clicavel:hover{box-shadow:inset 0 0 0 1px var(--primary)}
-.metric.metric-ativa{box-shadow:inset 0 0 0 2px var(--primary)}
+.metric.clicavel:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.metric.metric-ativa{box-shadow:inset 0 0 0 2px var(--accent)}
 .chips-row{display:none;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.chip-filtro{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--primary-light);color:#fff;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--primary)}
-.chip-filtro span{opacity:.7}
-.bar-label{flex:0 0 110px;font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-track{flex:1;height:14px;background:var(--surface2);border-radius:7px;overflow:hidden}
-.bar-fill{height:100%;border-radius:7px;background:var(--primary);min-width:2px;transition:width .45s cubic-bezier(.22,.9,.36,1)}
-/* Entrada em cascata das linhas e cards ao (re)desenhar a lista. A partir da
-   oitava linha o atraso é o mesmo — o efeito só precisa existir no topo. */
-#tabela-body tr,.pcard{animation:linhaEntra .3s ease backwards}
-#tabela-body tr:nth-child(n),.pcard:nth-child(n){animation-delay:.21s}
-#tabela-body tr:nth-child(1),.pcard:nth-child(1){animation-delay:.03s}
-#tabela-body tr:nth-child(2),.pcard:nth-child(2){animation-delay:.06s}
-#tabela-body tr:nth-child(3),.pcard:nth-child(3){animation-delay:.09s}
-#tabela-body tr:nth-child(4),.pcard:nth-child(4){animation-delay:.12s}
-#tabela-body tr:nth-child(5),.pcard:nth-child(5){animation-delay:.15s}
-#tabela-body tr:nth-child(6),.pcard:nth-child(6){animation-delay:.18s}
-@keyframes linhaEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chip-filtro{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 12px;border-radius:var(--raio-pilula);background:var(--accent-soft);color:var(--accent-strong);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--accent);font-family:inherit}
+.chip-filtro span{font-weight:400}
+.bar-label{flex:0 0 110px;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:14px;background:var(--surface-2);border-radius:var(--raio-sm);overflow:hidden}
+/* A barra cresce por transform (scaleX), nunca por largura. */
+.bar-fill{display:block;height:100%;width:100%;border-radius:var(--raio-sm);background:var(--accent);min-width:2px;transform:scaleX(0);transform-origin:left center;transition:transform var(--dur-lenta) var(--ease)}
+.bar-num{flex:0 0 26px;font-size:13px;color:var(--ink-3);text-align:right}
+/* Uma resposta curta ao (re)desenhar a lista; sem entrada em cascata. */
+#tabela-body tr,.pcard{animation:linhaEntra var(--dur-media) var(--ease) backwards}
+@keyframes linhaEntra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   #tabela-body tr,.pcard{animation:none}
   .bar-fill{transition:none}
+  .esqueleto{animation:none}
 }
-.bar-num{flex:0 0 24px;font-size:11px;color:var(--text3);text-align:right}
+@media(max-width:1100px){
+  .summary-grid{grid-template-columns:repeat(3,1fr)}
+}
 @media(max-width:860px){
   .app{flex-direction:column}
-  .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--line)}
   .sidebar-nav,.sidebar-actions{flex-direction:row;flex-wrap:wrap}
+  .sidebar-actions button{width:auto}
+  .sidebar-section{display:none}
   .sidebar-footer{display:none}
-  .main{padding:20px 16px 40px}
+  .main{padding:16px 12px 40px}
 }
 @media(max-width:700px){
-  .summary-grid{grid-template-columns:1fr 1fr 1fr}
+  .summary-grid{grid-template-columns:1fr 1fr}
+  .metric-num{font-size:22px}
   .charts-grid{grid-template-columns:1fr}
   .grid-config{grid-template-columns:1fr}
   table td:nth-child(n+5){display:none}
   table th:nth-child(n+5){display:none}
+  .controls select,.controls input{flex:1 1 100%;min-width:0}
+  .view-toggle{flex:1 1 100%}
+  .view-btn{flex:1;justify-content:center}
+  .card-grid{grid-template-columns:1fr}
 }
+.comunicar{max-width:220px;font-size:13px;color:var(--ink-2)}
+.nowrap{white-space:nowrap}
+.td-esq{padding:0}
+.td-esq:hover{background:none}
 </style>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Ir para o conteúdo</a>
+<!-- ICONES:START -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+    <symbol id="i-atualiza" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-baixa" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+    <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7"/><path d="M6 10v10h12V10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-config" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1"/></symbol>
+    <symbol id="i-desce" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+    <symbol id="i-documento" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-erro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-esquerda" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-fecha" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4L4 5Z"/></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+    <symbol id="i-ordenar" viewBox="0 0 24 24"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></symbol>
+    <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-sem-rede" viewBox="0 0 24 24"><path d="M3 3l18 18M5 10a10 10 0 0 1 4-2.4M19 10a10 10 0 0 0-3.4-2.2M8.5 14a5 5 0 0 1 7 0M12 18v.01"/></symbol>
+    <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-sobe" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></symbol>
+    <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-vazio" viewBox="0 0 24 24"><path d="m4 13 2-8h12l2 8v6H4v-6Z"/><path d="M4 13h5l1 2h4l1-2h5"/></symbol>
+  </defs>
+</svg>
+<!-- ICONES:END -->
 <!-- CLIMA -->
 <div id="clima-topo" class="clima-topo"></div>
 
 <div class="app">
 <!-- SIDEBAR -->
-<aside class="sidebar">
+<aside class="sidebar" aria-label="Menu do painel">
   <div class="sidebar-brand">
     <div class="icon" id="topbar-icon">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     </div>
-    <img id="topbar-logo" alt="Logo" style="display:none;max-height:36px;max-width:120px;background:#fff;border-radius:6px;padding:2px 5px">
+    <img id="topbar-logo" alt="Logo" style="display:none;max-height:36px;max-width:120px;background:#ffffff /* hex-ok: placa do logo, clara nos dois temas */;border-radius:var(--raio-sm);padding:2px 5px">
     <div class="sidebar-brand-text" id="dash-title-wrap"><span id="dash-title">Dashboard</span><small id="dash-sub">Perfis da Equipe</small></div>
   </div>
 
-  <nav class="sidebar-nav">
-    <div class="sidebar-nav-item">📊 Visão Geral</div>
+  <nav class="sidebar-nav" aria-label="Seções do painel">
+    <div class="sidebar-nav-item" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-casa"/></svg>Visão Geral</div>
   </nav>
 
   <div>
     <div class="sidebar-section">Ações</div>
     <div class="sidebar-actions">
-      <button onclick="toggleConfig()">⚙ Configurar</button>
-      <button onclick="carregarDados()">↻ Atualizar</button>
-      <button onclick="exportarCSV()">⬇ Exportar CSV</button>
+      <button type="button" onclick="toggleConfig()"><svg class="i" aria-hidden="true"><use href="#i-config"/></svg>Configurar</button>
+      <button type="button" onclick="carregarDados()"><svg class="i" aria-hidden="true"><use href="#i-atualiza"/></svg>Atualizar</button>
+      <button type="button" onclick="exportarCSV()"><svg class="i" aria-hidden="true"><use href="#i-baixa"/></svg>Exportar CSV</button>
       <!-- Atalho da planilha (2026-11-18): só aparece depois que o servidor confere o token do gestor e devolve o endereço. -->
-      <button id="btn-planilha" onclick="abrirPlanilha()" title="Abrir a planilha de respostas no Google Sheets" style="display:none">📊 Abrir planilha</button>
+      <button type="button" id="btn-planilha" onclick="abrirPlanilha()" title="Abrir a planilha de respostas no Google Sheets" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-externo"/></svg>Abrir planilha</button>
     </div>
   </div>
 
@@ -225,25 +307,25 @@ tr:hover td{background:var(--surface2)}
 </aside>
 
 <!-- MAIN -->
-<main class="main">
+<main class="main" id="conteudo">
 <div class="breadcrumb">Perfil Comportamental / Visão Geral</div>
-<div class="page-title" id="page-title">Dashboard — Perfis da Equipe</div>
+<h1 class="page-title" id="page-title">Dashboard · Perfis da Equipe</h1>
 
 <!-- CONFIG BOX -->
 <div class="config-box" id="config-box" style="display:none">
-  <h3>Configuração do Dashboard</h3>
+  <h2>Configuração do Dashboard</h2>
   <div class="grid-config">
     <div>
-      <div class="field"><label>Nome do colégio</label><input type="text" id="cfg-nome" placeholder="Colégio Exemplo"></div>
-      <div class="field"><label>URL do Apps Script (Google Sheets)</label><input type="text" id="cfg-sheet-url" placeholder="https://script.google.com/macros/s/..."></div>
-      <div class="field"><label>URL da logo (opcional)</label><input type="text" id="cfg-logo" placeholder="https://..."></div>
+      <div class="field"><label for="cfg-nome">Nome do colégio</label><input type="text" id="cfg-nome" placeholder="Colégio Exemplo"></div>
+      <div class="field"><label for="cfg-sheet-url">URL do Apps Script (Google Sheets)</label><input type="text" id="cfg-sheet-url" placeholder="https://script.google.com/macros/s/..."></div>
+      <div class="field"><label for="cfg-logo">URL da logo (opcional)</label><input type="text" id="cfg-logo" placeholder="https://..."></div>
     </div>
     <div>
-      <div class="field"><label>Cor institucional</label><input type="color" id="cfg-cor" style="width:100%;height:38px;padding:3px;border:1px solid var(--border);border-radius:var(--r)"></div>
-      <div class="field"><label>Token do gestor <span style="font-weight:400;color:var(--text3)">— obrigatório para carregar os dados</span></label><input type="password" id="cfg-token" placeholder="Valor da propriedade TOKEN_GESTOR do Apps Script"></div>
-      <div class="field"><label>Trava de tela <span style="font-weight:400;color:var(--text3)">— opcional, só evita olhares por cima do ombro neste navegador</span></label><input type="password" id="cfg-senha" placeholder="Deixe em branco para não usar"></div>
-      <div class="field"><label>Modo de exibição padrão</label>
-        <select id="cfg-view" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit">
+      <div class="field"><label for="cfg-cor">Cor institucional</label><input type="color" id="cfg-cor"></div>
+      <div class="field"><label for="cfg-token">Token do gestor <small>(obrigatório para carregar os dados)</small></label><input type="password" id="cfg-token" placeholder="Valor da propriedade TOKEN_GESTOR do Apps Script"></div>
+      <div class="field"><label for="cfg-senha">Trava de tela <small>(opcional, só evita olhares por cima do ombro neste navegador)</small></label><input type="password" id="cfg-senha" placeholder="Deixe em branco para não usar"></div>
+      <div class="field"><label for="cfg-view">Modo de exibição padrão</label>
+        <select id="cfg-view">
           <option value="table">Tabela</option>
           <option value="cards">Cards</option>
           <option value="compact">Compacto</option>
@@ -251,44 +333,44 @@ tr:hover td{background:var(--surface2)}
       </div>
     </div>
   </div>
-  <div style="display:flex;gap:10px;margin-top:4px">
-    <button class="btn btn-ghost" onclick="toggleConfig()">Cancelar</button>
-    <button class="btn btn-primary" onclick="salvarConfigDash()">Salvar</button>
+  <div class="acoes-config">
+    <button class="btn btn-ghost" type="button" onclick="toggleConfig()">Cancelar</button>
+    <button class="btn btn-primary" type="button" onclick="salvarConfigDash()">Salvar</button>
   </div>
 </div>
 
 <!-- MÉTRICAS -->
 <div class="summary-grid" id="summary-grid">
-  <div class="metric"><div class="metric-num" id="m-total">—</div><div class="metric-lbl" id="m-total-lbl">Pessoas</div></div>
-  <div class="metric"><div class="metric-num" id="m-setores">—</div><div class="metric-lbl" id="m-setores-lbl">Setores</div></div>
-  <div class="metric"><div class="metric-num" id="m-ling">—</div><div class="metric-lbl">Ling. mais comum</div></div>
-  <div class="metric"><div class="metric-num" id="m-temp">—</div><div class="metric-lbl">Temp. dominante</div></div>
-  <div class="metric"><div class="metric-num" id="m-enea">—</div><div class="metric-lbl">Eneagrama top</div></div>
-  <div class="metric"><div class="metric-num" id="m-disc">—</div><div class="metric-lbl">DISC dominante</div></div>
+  <div class="metric"><div class="metric-num" id="m-total">–</div><div class="metric-lbl" id="m-total-lbl">Pessoas</div></div>
+  <div class="metric"><div class="metric-num" id="m-setores">–</div><div class="metric-lbl" id="m-setores-lbl">Setores</div></div>
+  <div class="metric"><div class="metric-num" id="m-ling">–</div><div class="metric-lbl">Ling. mais comum</div></div>
+  <div class="metric"><div class="metric-num" id="m-temp">–</div><div class="metric-lbl">Temp. dominante</div></div>
+  <div class="metric"><div class="metric-num" id="m-enea">–</div><div class="metric-lbl">Eneagrama top</div></div>
+  <div class="metric"><div class="metric-num" id="m-disc">–</div><div class="metric-lbl">DISC dominante</div></div>
 </div>
 
 <!-- GRÁFICOS -->
 <div class="charts-grid" id="charts-grid">
-  <div class="chart-box"><h3>💬 Linguagens de Valorização</h3><div id="chart-ling"><div class="empty" style="padding:20px">—</div></div></div>
-  <div class="chart-box"><h3>🧠 Temperamentos</h3><div id="chart-temp"><div class="empty" style="padding:20px">—</div></div></div>
-  <div class="chart-box"><h3>🏢 Setores</h3><div id="chart-setor"><div class="empty" style="padding:20px">—</div></div></div>
-  <div class="chart-box"><h3>🎯 Eneagrama</h3><div id="chart-enea"><div class="empty" style="padding:20px">—</div></div></div>
-  <div class="chart-box"><h3>📊 DISC</h3><div id="chart-disc"><div class="empty" style="padding:20px">—</div></div></div>
+  <div class="chart-box"><h2>Linguagens de Valorização</h2><div id="chart-ling"><div class="empty">–</div></div></div>
+  <div class="chart-box"><h2>Temperamentos</h2><div id="chart-temp"><div class="empty">–</div></div></div>
+  <div class="chart-box"><h2>Setores</h2><div id="chart-setor"><div class="empty">–</div></div></div>
+  <div class="chart-box"><h2>Eneagrama</h2><div id="chart-enea"><div class="empty">–</div></div></div>
+  <div class="chart-box"><h2>DISC</h2><div id="chart-disc"><div class="empty">–</div></div></div>
 </div>
 
 <!-- FILTROS -->
 <div class="controls">
-  <input type="search" id="busca" placeholder="🔍 Buscar em todos os campos..." aria-label="Buscar em todos os campos" autocomplete="off" oninput="filtrarComEspera()">
-  <select id="filtro-setor" onchange="filtrar()"><option value="">Todos os setores</option></select>
-  <select id="filtro-ling" onchange="filtrar()"><option value="">Todas as linguagens</option></select>
-  <select id="filtro-temp" onchange="filtrar()"><option value="">Todos os temperamentos</option></select>
-  <select id="filtro-enea" onchange="filtrar()"><option value="">Todos os eneagramas</option></select>
-  <select id="filtro-disc" onchange="filtrar()"><option value="">Todos os DISC</option></select>
-  <select id="filtro-versao" onchange="filtrar()"><option value="">Todas as versões</option></select>
-  <div class="view-toggle">
-    <button class="view-btn active" id="btn-table" onclick="setView('table')">☰ Tabela</button>
-    <button class="view-btn" id="btn-cards" onclick="setView('cards')">⊞ Cards</button>
-    <button class="view-btn" id="btn-compact" onclick="setView('compact')">▦ Compacto</button>
+  <input type="search" id="busca" placeholder="Buscar em todos os campos" aria-label="Buscar em todos os campos" autocomplete="off" oninput="filtrarComEspera()">
+  <select id="filtro-setor" aria-label="Filtrar por setor" onchange="filtrar()"><option value="">Todos os setores</option></select>
+  <select id="filtro-ling" aria-label="Filtrar por linguagem" onchange="filtrar()"><option value="">Todas as linguagens</option></select>
+  <select id="filtro-temp" aria-label="Filtrar por temperamento" onchange="filtrar()"><option value="">Todos os temperamentos</option></select>
+  <select id="filtro-enea" aria-label="Filtrar por eneagrama" onchange="filtrar()"><option value="">Todos os eneagramas</option></select>
+  <select id="filtro-disc" aria-label="Filtrar por DISC" onchange="filtrar()"><option value="">Todos os DISC</option></select>
+  <select id="filtro-versao" aria-label="Filtrar por versão" onchange="filtrar()"><option value="">Todas as versões</option></select>
+  <div class="view-toggle" role="group" aria-label="Modo de exibição">
+    <button class="view-btn active" type="button" aria-pressed="true" id="btn-table" onclick="setView('table')"><svg class="i" aria-hidden="true"><use href="#i-lista"/></svg>Tabela</button>
+    <button class="view-btn" type="button" aria-pressed="false" id="btn-cards" onclick="setView('cards')"><svg class="i" aria-hidden="true"><use href="#i-painel"/></svg>Cards</button>
+    <button class="view-btn" type="button" aria-pressed="false" id="btn-compact" onclick="setView('compact')"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>Compacto</button>
   </div>
 </div>
 
@@ -297,21 +379,22 @@ tr:hover td{background:var(--surface2)}
 
 <!-- SELEÇÃO E IMPRESSÃO -->
 <div class="sel-bar" id="sel-bar">
-  <button class="btn btn-ghost" type="button" onclick="selecionarTodos(true)">☑ Selecionar todos (filtrados)</button>
-  <button class="btn btn-ghost" type="button" onclick="selecionarTodos(false)">☐ Limpar seleção</button>
-  <button class="btn btn-primary" type="button" id="btn-imp-resumo" onclick="imprimirSelecionados('resumo')" disabled>🖨 Imprimir resumo</button>
-  <button class="btn btn-primary" type="button" id="btn-imp-fichas" onclick="imprimirSelecionados('fichas')" disabled>🖨 Imprimir fichas</button>
-  <span id="sel-count">0 selecionados</span>
+  <button class="btn btn-ghost" type="button" onclick="selecionarTodos(true)"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Selecionar todos (filtrados)</button>
+  <button class="btn btn-ghost" type="button" onclick="selecionarTodos(false)"><svg class="i" aria-hidden="true"><use href="#i-fecha"/></svg>Limpar seleção</button>
+  <button class="btn btn-primary" type="button" id="btn-imp-resumo" onclick="imprimirSelecionados('resumo')" disabled><svg class="i" aria-hidden="true"><use href="#i-documento"/></svg>Imprimir resumo</button>
+  <button class="btn btn-primary" type="button" id="btn-imp-fichas" onclick="imprimirSelecionados('fichas')" disabled><svg class="i" aria-hidden="true"><use href="#i-documento"/></svg>Imprimir fichas</button>
+  <span id="sel-count" role="status">0 selecionados</span>
 </div>
 
 <!-- TABELA -->
 <div class="table-wrap" id="table-view">
   <table>
+    <caption>Perfis da equipe</caption>
     <thead>
       <tr>
-        <th class="th-sel"><input type="checkbox" class="selchk" id="chk-todos" title="Selecionar todos os filtrados" onchange="selecionarTodos(this.checked)"></th><th>Nome</th><th>Setor</th><th>Linguagem</th>
-        <th>Temperamento</th><th>Eneagrama</th><th>DISC</th>
-        <th>Como comunicar</th><th>Versão</th><th>Data</th>
+        <th class="th-sel" scope="col"><input type="checkbox" class="selchk" id="chk-todos" title="Selecionar todos os filtrados" aria-label="Selecionar todos os filtrados" onchange="selecionarTodos(this.checked)"></th><th scope="col">Nome</th><th scope="col">Setor</th><th scope="col">Linguagem</th>
+        <th scope="col">Temperamento</th><th scope="col">Eneagrama</th><th scope="col">DISC</th>
+        <th scope="col">Como comunicar</th><th scope="col">Versão</th><th scope="col">Data</th>
       </tr>
     </thead>
     <tbody id="tabela-body">
@@ -337,15 +420,6 @@ tr:hover td{background:var(--surface2)}
 <script src="kpi-countup.js"></script>
 <script>if(window.KpiCountUp)KpiCountUp.auto('#m-total, #m-setores');</script>
 <script>
-const CORES=[
-  {bg:'#E6F1FB',text:'#0C447C',dot:'#185FA5'},
-  {bg:'#EEEDFE',text:'#3C3489',dot:'#534AB7'},
-  {bg:'#EAF3DE',text:'#27500A',dot:'#3B6D11'},
-  {bg:'#FAEEDA',text:'#633806',dot:'#854F0B'},
-  {bg:'#FAECE7',text:'#4A1B0C',dot:'#993C1D'},
-  {bg:'#E1F5EE',text:'#085041',dot:'#0F6E56'},
-];
-
 // Padrões vêm do config.js (mesmo arquivo usado pelo questionário);
 // ajustes feitos na caixa de configuração valem só para este navegador.
 const ESCOLA=window.CONFIG_ESCOLA||{};
@@ -353,7 +427,7 @@ let CFG={
   nome:ESCOLA.nome||'Colégio',
   sheetUrl:ESCOLA.urlAppsScript||'',
   logoUrl:ESCOLA.logoUrl||'',
-  cor:ESCOLA.corPrimaria||'#0f5c56',
+  cor:ESCOLA.corPrimaria||'#0f5c56', // hex-ok: padrão de marca CMS quando o config.js não define
   // Token do gestor: NUNCA vem do config.js (que é público neste site estático).
   // Ele vive nas Propriedades do Script, é digitado aqui uma vez e fica só
   // neste navegador. É ele que autoriza a leitura dos dados no Apps Script.
@@ -384,6 +458,9 @@ let ANIMAR_METRICAS=false;
 
 // Vocabulário da organização (config.js). Cai no padrão antigo se não existir.
 const CTX=ESCOLA.contexto||{};
+
+// Ícone do sprite embutido na página (decorativo, sem rótulo próprio).
+const IC=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 // Todo texto vindo da planilha passa por aqui antes de virar HTML: qualquer
 // pessoa pode responder o formulário, então nada que venha de lá é confiável.
@@ -421,12 +498,15 @@ let VIEW='table';
 
 function aplicarBrandingDash(){
   const r=document.documentElement.style;
-  r.setProperty('--primary',CFG.cor);
-  r.setProperty('--primary-dark',`color-mix(in srgb, ${CFG.cor} 72%, black)`);
-  r.setProperty('--primary-light',`color-mix(in srgb, ${CFG.cor} 10%, white)`);
-  document.title=`Dashboard — ${CFG.nome}`;
+  // Padrão v2: o acento vem dos tokens (marca CMS ou BNI, escolhida em tema.js pelo config.js).
+  // Só vira cor própria com a marca "personalizada" ou quando a cor foi trocada na caixa de
+  // configuração (valor diferente do config.js; os padrões antigos salvos contam como "não trocou").
+  const COR_LEGADA=['#0f5c56','#c8102e']; // hex-ok: padrões anteriores do config.js
+  const trocou=String(CFG.cor).toLowerCase()!==String(ESCOLA.corPrimaria||'').toLowerCase()&&!COR_LEGADA.includes(String(CFG.cor).toLowerCase());
+  if(window.CmsTema)window.CmsTema.corPersonalizada(window.CmsTema.marcaEfetiva(ESCOLA)==='personalizada'?(ESCOLA.corSecundaria||CFG.cor):(trocou?CFG.cor:''));
+  document.title=`Dashboard · ${CFG.nome}`;
   document.getElementById('dash-title').textContent=CFG.nome;
-  document.getElementById('page-title').textContent=`Dashboard — ${CFG.nome}`;
+  document.getElementById('page-title').textContent=`Dashboard · ${CFG.nome}`;
   const logo=document.getElementById('topbar-logo');
   const icone=document.getElementById('topbar-icon');
   if(CFG.logoUrl){logo.src=CFG.logoUrl;logo.style.display='block';icone.style.display='none';}
@@ -468,24 +548,39 @@ function toggleConfig(){
 }
 
 // Mostra um aviso no lugar da tabela quando não há como carregar os dados.
-function avisoDash(titulo,detalhe){
-  const html=`<div class="empty" style="padding:60px 20px;text-align:center">
-    <strong style="display:block;font-size:14px;color:var(--text);margin-bottom:6px">${titulo}</strong>
-    <span style="font-size:13px;color:var(--text2);line-height:1.6">${detalhe}</span></div>`;
+function avisoDash(titulo,detalhe,tentar){
+  document.getElementById('table-view').removeAttribute('aria-busy');
+  // Erro com ícone, título que diz o problema, causa em uma frase e, quando faz sentido, "Tentar de novo".
+  const html=`<div class="empty" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-erro"/></svg>
+    <strong>${titulo}</strong>
+    <p class="empty-texto">${detalhe}</p>${tentar?'<button class="btn btn-ghost" type="button" onclick="carregarDados()">Tentar de novo</button>':''}</div>`;
   document.getElementById('tabela-body').innerHTML=`<tr><td colspan="10">${html}</td></tr>`;
   document.getElementById('cards-container').innerHTML=html;
+  const cc=document.getElementById('compact-container');if(cc)cc.innerHTML=html;
+}
+
+// Esqueleto com a forma de linha de tabela enquanto o servidor responde (nunca tela vazia na 1ª carga).
+function mostrarCarregando(){
+  const linha='<div class="esq-linha"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>';
+  const bloco=linha.repeat(5);
+  document.getElementById('table-view').setAttribute('aria-busy','true');
+  document.getElementById('tabela-body').innerHTML=`<tr><td colspan="10" class="td-esq">${bloco}</td></tr>`;
+  document.getElementById('cards-container').innerHTML=bloco;
+  // Modo Compacto também mostra o esqueleto (antes ficava com os dados antigos até a resposta).
+  const cc=document.getElementById('compact-container');if(cc)cc.innerHTML=bloco;
 }
 
 async function carregarDados(){
   if(!CFG.sheetUrl){
-    avisoDash('Falta configurar a URL do Apps Script','Clique em <strong>⚙ Configurar</strong> e cole a URL do App da Web.');
+    avisoDash('Falta configurar a URL do Apps Script','Clique em <strong>Configurar</strong> e cole a URL do App da Web.');
     return;
   }
   if(!CFG.token){
     avisoDash('Falta o token do gestor',
-      'Os dados são pessoais e o servidor só os entrega mediante token. Clique em <strong>⚙ Configurar</strong> e cole o valor da propriedade <code>TOKEN_GESTOR</code> definida no Apps Script.');
+      'Os dados são pessoais e o servidor só os entrega mediante token. Clique em <strong>Configurar</strong> e cole o valor da propriedade <code>TOKEN_GESTOR</code> definida no Apps Script.');
     return;
   }
+  mostrarCarregando();
   try{
     // Lê da planilha via Apps Script, autenticando com o token do gestor.
     //
@@ -521,7 +616,7 @@ async function carregarDados(){
     separarDesligados((data && data.rows)?data.rows:[]);
     mostrarAtalhoPlanilha(data && data.planilhaUrl);
   }catch(e){
-    avisoDash('Não foi possível falar com o servidor','Confira a URL do Apps Script e sua conexão, e clique em <strong>↻ Atualizar</strong>.');
+    avisoDash('Não foi possível falar com o servidor','Confira a URL do Apps Script e a sua conexão. Os filtros foram mantidos.',true);
     DADOS=[];DESLIGADOS=[];FILTRADOS=[];
     atualizarMetricas();renderCharts();
     return;
@@ -563,7 +658,7 @@ function renderChips(){
   const ativos=Object.keys(CHIPS).filter(k=>CHIPS[k]);
   if(!ativos.length){el.style.display='none';el.innerHTML='';return;}
   el.style.display='flex';
-  el.innerHTML=ativos.map(k=>`<button class="chip-filtro" data-k="${k}" title="Clique para remover este filtro"><span>${esc(rotulos[k])}:</span> ${esc(CHIPS[k])} ✕</button>`).join('');
+  el.innerHTML=ativos.map(k=>`<button type="button" class="chip-filtro" data-k="${k}" title="Clique para remover este filtro"><span>${esc(rotulos[k])}:</span> ${esc(CHIPS[k])} ${IC('fecha')}</button>`).join('');
   el.querySelectorAll('.chip-filtro').forEach(b=>b.onclick=()=>toggleChip(b.dataset.k,CHIPS[b.dataset.k]));
 }
 
@@ -575,19 +670,18 @@ function renderCharts(){
   };
   const desenha=(id,entradas,key)=>{
     const el=document.getElementById(id);
-    if(!entradas.length){el.innerHTML='<div class="empty" style="padding:20px">Sem dados</div>';return;}
+    if(!entradas.length){el.innerHTML='<div class="empty">Sem dados</div>';return;}
     const max=entradas[0][1];
-    el.innerHTML=entradas.map(([nome,n],i)=>{
-      const cor=CORES[i%CORES.length].dot;
+    el.innerHTML=entradas.map(([nome,n])=>{
       const ativa=CHIPS[key]===nome?' bar-ativa':'';
-      return `<div class="bar-row${ativa}" data-v="${esc(nome)}" title="Clique para filtrar por ${esc(nome)}"><div class="bar-label">${esc(nome)}</div><div class="bar-track"><div class="bar-fill" data-w="${Math.round(n/max*100)}" style="width:0%;background:${cor}"></div></div><div class="bar-num">${n}</div></div>`;
+      return `<button type="button" class="bar-row${ativa}" aria-pressed="${ativa?'true':'false'}" data-v="${esc(nome)}" title="Clique para filtrar por ${esc(nome)}"><span class="bar-label">${esc(nome)}</span><span class="bar-track"><span class="bar-fill" data-w="${Math.round(n/max*100)}"></span></span><span class="bar-num">${n}</span></button>`;
     }).join('');
     el.querySelectorAll('.bar-row').forEach(r=>r.onclick=()=>toggleChip(key,r.dataset.v));
-    // As barras nascem em 0% e crescem até o valor no quadro seguinte, para a
-    // transição de largura do CSS acontecer. Com "reduzir movimento" ativo no
+    // As barras nascem zeradas e crescem até o valor no quadro seguinte, para a
+    // transição (transform) do CSS acontecer. Com "reduzir movimento" ativo no
     // sistema, a transição está desligada e a largura só é aplicada direto.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      el.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%');
+      el.querySelectorAll('.bar-fill').forEach(b=>b.style.transform='scaleX('+(b.dataset.w/100)+')');
     }));
   };
   desenha('chart-ling',conta(ling1),'ling');
@@ -609,7 +703,7 @@ window.addEventListener('storage',e=>{
 
 function atualizarMetricas(){
   const ids=['m-total','m-setores','m-ling','m-temp','m-enea','m-disc'];
-  if(!DADOS.length){ids.forEach(id=>document.getElementById(id).textContent='—');return;}
+  if(!DADOS.length){ids.forEach(id=>document.getElementById(id).textContent='–');return;}
 
   // Rótulos seguem o vocabulário da organização (Setor, Categoria...).
   const termoGrupo=CTX.termoGrupo||'Setores';
@@ -619,7 +713,7 @@ function atualizarMetricas(){
     const c={};
     DADOS.forEach(d=>{const v=extrair(d);if(v)c[v]=(c[v]||0)+1;});
     const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
-    return top?top[0]:'—';
+    return top?top[0]:'–';
   };
 
   // Na carga dos dados os números sobem do zero até o valor; nos redesenhos
@@ -644,8 +738,11 @@ function atualizarMetricas(){
     const num=document.getElementById(id);
     num.textContent=rotulo;
     const card=num.closest('.metric');
-    if(valorCheio==='—'){card.classList.remove('clicavel','metric-ativa');card.onclick=null;return;}
+    if(valorCheio==='–'){card.classList.remove('clicavel','metric-ativa');card.onclick=null;card.onkeydown=null;['tabindex','role','aria-pressed'].forEach(a=>card.removeAttribute(a));return;}
     card.classList.add('clicavel');
+    // Card de filtro operável pelo teclado: botão de verdade para quem navega sem mouse.
+    card.setAttribute('tabindex','0');card.setAttribute('role','button');card.setAttribute('aria-pressed',String(CHIPS[key]===valorCheio));
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleChip(key,valorCheio);}};
     card.classList.toggle('metric-ativa',CHIPS[key]===valorCheio);
     card.title='Clique para filtrar por '+valorCheio;
     card.onclick=()=>toggleChip(key,valorCheio);
@@ -718,15 +815,14 @@ function setView(v){
   document.getElementById('btn-compact').className='view-btn'+(v==='compact'?' active':'');
   document.getElementById('btn-table').className='view-btn'+(v==='table'?' active':'');
   document.getElementById('btn-cards').className='view-btn'+(v==='cards'?' active':'');
+  ['table','cards','compact'].forEach(x=>document.getElementById('btn-'+x).setAttribute('aria-pressed',String(v===x)));
 }
-
-const LING_COLORS={'Palavras de afirmação':{bg:'#E6F1FB',c:'#0C447C'},'Tempo de qualidade':{bg:'#EAF3DE',c:'#27500A'},'Presentes / Mimos':{bg:'#FAEEDA',c:'#633806'},'Atos de serviço':{bg:'#EEEDFE',c:'#3C3489'},'Presença / Acolhimento':{bg:'#E1F5EE',c:'#085041'}};
 
 // Linha de apoio abaixo do eneagrama na tabela. Na v3 (Perfil Expresso) o
 // eneagrama é uma triagem: mostra a confiança e, quando as duas vias
 // divergiram, o tipo alternativo. Nas versões anteriores, o 2º lugar.
 function notaEneagrama(d){
-  const estilo='font-size:11px;color:var(--text3)';
+  const estilo='font-size:13px;color:var(--ink-3)';
   if(d.eneagrama_confianca){
     return `<br><span style="${estilo}">triagem · confiança ${esc(d.eneagrama_confianca)}</span>`+
       (d.eneagrama_segundo?`<br><span style="${estilo}">alt.: ${esc(d.eneagrama_segundo)}</span>`:'');
@@ -736,29 +832,30 @@ function notaEneagrama(d){
 
 function renderTabela(){
   const tb=document.getElementById('tabela-body');
+  document.getElementById('table-view').removeAttribute('aria-busy');
   if(!FILTRADOS.length){tb.innerHTML='<tr><td colspan="10"><div class="empty">Nenhum resultado encontrado</div></td></tr>';return;}
   tb.innerHTML=FILTRADOS.map((d,i)=>{
-    const lc=LING_COLORS[ling1(d)]||{bg:'#F1EFE8',c:'#444441'};
     const v=versao1(d);
     // v1 é o instrumento antigo, com a escala desbalanceada e o eneagrama
-    // limitado a dois tipos. Fica visível para não ser lido como comparável.
+    // limitado a dois tipos. Fica visível (selo de atenção, com ícone e texto)
+    // para não ser lido como comparável.
     const vBadge=v==='v1'
-      ? '<span class="badge" style="background:#FAECE7;color:#993C1D" title="Instrumento antigo: escala desbalanceada e eneagrama incompleto. Não comparável com a v2.">v1</span>'
-      : `<span class="badge" style="background:#E1F5EE;color:#085041">${esc(v)}</span>`;
+      ? `<span class="badge atencao" title="Instrumento antigo: escala desbalanceada e eneagrama incompleto. Não comparável com a v2.">${IC('alerta')}v1</span>`
+      : `<span class="badge">${esc(v)}</span>`;
     const alerta=d.qualidade&&d.qualidade!=='OK'
-      ? ` <span class="badge" style="background:#FAEEDA;color:#633806" title="${esc(d.alertas)}">⚠ revisar</span>`
+      ? ` <span class="badge atencao" title="${esc(d.alertas)}">${IC('alerta')}revisar</span>`
       : '';
     return `<tr class="clicavel${SEL.has(d)?' sel':''}" tabindex="0" onclick="abrirFicha(${i})" onkeydown="if(event.key==='Enter')abrirFicha(${i})" title="Abrir a ficha completa">
       <td class="td-sel" onclick="event.stopPropagation()"><input type="checkbox" class="selchk" ${SEL.has(d)?'checked':''} onchange="toggleSel(${i},this.checked)" aria-label="Selecionar ${esc(d.nome)}"></td>
-      <td><strong>${esc(d.nome)||'—'}</strong>${alerta}<br><span style="font-size:11px;color:var(--text3)">${esc(d.email)}</span></td>
-      <td><span class="badge" style="background:#F1EFE8;color:#444441">${esc(d.setor)||'—'}</span></td>
-      <td><span class="badge" style="background:${lc.bg};color:${lc.c}">${esc(d.linguagem)||'—'}</span></td>
-      <td>${esc(d.temperamento)||'—'}</td>
-      <td>${esc(d.eneagrama)||'—'}${notaEneagrama(d)}</td>
-      <td>${esc(d.disc)||'—'}</td>
-      <td style="max-width:200px;font-size:12px;color:var(--text2)">${esc(d.como_comunicar)||'—'}</td>
+      <td><strong>${esc(d.nome)||'–'}</strong>${alerta}<br><span class="apoio">${esc(d.email)}</span></td>
+      <td><span class="badge">${esc(d.setor)||'–'}</span></td>
+      <td><span class="badge">${esc(d.linguagem)||'–'}</span></td>
+      <td>${esc(d.temperamento)||'–'}</td>
+      <td>${esc(d.eneagrama)||'–'}${notaEneagrama(d)}</td>
+      <td>${esc(d.disc)||'–'}</td>
+      <td class="comunicar">${esc(d.como_comunicar)||'–'}</td>
       <td>${vBadge}</td>
-      <td style="font-size:11px;color:var(--text3);white-space:nowrap">${esc(d.data)||'—'}</td>
+      <td class="apoio nowrap">${esc(d.data)||'–'}</td>
     </tr>`;
   }).join('');
 }
@@ -767,23 +864,23 @@ function renderCards(){
   const c=document.getElementById('cards-container');
   if(!FILTRADOS.length){c.innerHTML='<div class="empty">Nenhum resultado encontrado</div>';return;}
   c.innerHTML=FILTRADOS.map((d,i)=>{
-    const cor=CORES[i%CORES.length];
     const ini=(d.nome||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
-    const lc=LING_COLORS[ling1(d)]||{bg:'#F1EFE8',c:'#444441'};
     const v=versao1(d);
+    // Os rótulos curtos (Ling., Temp., Enea., DISC) substituem os emojis: o selo sempre diz o que é.
+    const sel=(rot,val)=>`<span class="badge"><span class="apoio">${rot}</span> ${esc(val)||'–'}</span>`;
     return `<div class="pcard clicavel${SEL.has(d)?' sel':''}" tabindex="0" onclick="abrirFicha(${i})" onkeydown="if(event.key==='Enter')abrirFicha(${i})" title="Abrir a ficha completa">
       <input type="checkbox" class="selchk" ${SEL.has(d)?'checked':''} onclick="event.stopPropagation()" onchange="toggleSel(${i},this.checked)" aria-label="Selecionar ${esc(d.nome)}">
-      <div class="pcard-header" style="background:${cor.bg}">
-        <div class="pcard-avatar" style="background:${cor.dot};color:#fff">${ini}</div>
-        <div><div class="pcard-name" style="color:${cor.text}">${esc(d.nome)||'—'}</div><div class="pcard-role">${esc(d.setor)||'—'}</div></div>
+      <div class="pcard-header">
+        <div class="pcard-avatar" aria-hidden="true">${ini}</div>
+        <div><div class="pcard-name">${esc(d.nome)||'–'}</div><div class="pcard-role">${esc(d.setor)||'–'}</div></div>
       </div>
       <div class="pcard-body">
-        <div class="pcard-tags" style="margin-top:12px">
-          <span class="badge" style="background:${lc.bg};color:${lc.c}">💬 ${esc(d.linguagem)||'—'}</span>
-          <span class="badge" style="background:#F1EFE8;color:#444441">🧠 ${esc(temp1(d))||'—'}</span>
-          <span class="badge" style="background:#EEEDFE;color:#3C3489">🔑 ${esc(enea1(d))||'—'}</span>
-          ${d.disc?`<span class="badge" style="background:#E6F1FB;color:#0C447C">📊 ${esc(d.disc)}</span>`:''}
-          <span class="badge" style="background:${v==='v1'?'#FAECE7':'#E1F5EE'};color:${v==='v1'?'#993C1D':'#085041'}">${esc(v)}</span>
+        <div class="pcard-tags">
+          ${sel('Ling.',d.linguagem)}
+          ${sel('Temp.',temp1(d))}
+          ${sel('Enea.',enea1(d))}
+          ${d.disc?sel('DISC',d.disc):''}
+          ${v==='v1'?`<span class="badge atencao">${IC('alerta')}v1</span>`:`<span class="badge">${esc(v)}</span>`}
         </div>
         ${d.como_comunicar?`<div class="pcard-tip">${esc(d.como_comunicar)}</div>`:''}
       </div>
@@ -798,8 +895,8 @@ function renderCompacto(){
   const lin=(r,v)=>v?`<div class="ccard-linha"><b>${r}</b><span title="${esc(v)}">${esc(v)}</span></div>`:'';
   c.innerHTML=FILTRADOS.map((d,i)=>`<div class="ccard clicavel${SEL.has(d)?' sel':''}" tabindex="0" onclick="abrirFicha(${i})" onkeydown="if(event.key==='Enter')abrirFicha(${i})" title="Abrir a ficha completa">
       <input type="checkbox" class="selchk" ${SEL.has(d)?'checked':''} onclick="event.stopPropagation()" onchange="toggleSel(${i},this.checked)" aria-label="Selecionar ${esc(d.nome)}">
-      <div class="ccard-nome">${esc(d.nome)||'—'}</div>
-      <div class="ccard-setor">${esc(d.setor)||'—'}</div>
+      <div class="ccard-nome">${esc(d.nome)||'–'}</div>
+      <div class="ccard-setor">${esc(d.setor)||'–'}</div>
       ${lin('Ling.',ling1(d))}${lin('Temp.',temp1(d))}${lin('Enea.',enea1(d))}${lin('DISC',d.disc)}${lin('Versão',versao1(d))}
     </div>`).join('');
 }
@@ -848,7 +945,7 @@ function imprimirSelecionados(modo){
     const corpo=fichas
       ? sec('Como é',paraGestor(d.quem_e,d.nome))+sec('Pontos fortes',paraGestor(d.pontos_fortes,d.nome))+sec('Pontos a desenvolver',paraGestor(d.pontos_desenvolver,d.nome))+sec('Como se comunicar',d.como_comunicar)+sec('Como motivar e reconhecer',d.como_motivar)+sec('O que evitar',d.evitar_atrito)+(d.personagem?sec('Personagem do cinema',d.personagem+(d.personagem_obra?' ('+d.personagem_obra+')':'')):'')
       : sec('Como se comunicar',d.como_comunicar);
-    return `<div class="pr-item"><div class="pr-nome">${esc(d.nome)||'—'}</div><div class="pr-sub">${esc(d.setor)||'—'} · ${esc(d.data)||'—'}</div><div class="pr-tags">${tags}</div>${corpo}</div>`;
+    return `<div class="pr-item"><div class="pr-nome">${esc(d.nome)||'–'}</div><div class="pr-sub">${esc(d.setor)||'–'} · ${esc(d.data)||'–'}</div><div class="pr-tags">${tags}</div>${corpo}</div>`;
   }).join('');
   const area=document.getElementById('print-area');
   area.innerHTML=`<div class="pr-titulo">Perfil Comportamental · ${lista.length} ${lista.length===1?'pessoa':'pessoas'} · ${new Date().toLocaleDateString('pt-BR')}</div><div class="pr-lista" style="--pr-cols:${fichas?1:3}">${itens}</div><p class="pr-nota">Leitura de tendências para desenvolvimento, não veredito. Não use para seleção, promoção ou desligamento.</p>`;
@@ -892,8 +989,7 @@ function abrirFicha(i){
   FICHA_FOCO_ANTERIOR=document.activeElement;
   const primeiro=String(d.nome||'').trim().split(/\s+/)[0]||'a pessoa';
   const sec=(titulo,texto)=>texto?`<div class="ficha-sec"><h3>${esc(titulo)}</h3><p>${esc(texto)}</p></div>`:'';
-  const tag=(fundo,cor,texto)=>texto?`<span class="badge" style="background:${fundo};color:${cor}">${esc(texto)}</span>`:'';
-  const lc=LING_COLORS[ling1(d)]||{bg:'#F1EFE8',c:'#444441'};
+  const tag=texto=>texto?`<span class="badge">${esc(texto)}</span>`:'';
 
   // Eneagrama: na v3 é triagem com confiança; antes, 1º e 2º lugar.
   let enea=d.eneagrama||'';
@@ -906,8 +1002,8 @@ function abrirFicha(i){
 
   const temTexto=d.quem_e||d.pontos_fortes||d.pontos_desenvolver||d.como_comunicar||d.como_motivar||d.evitar_atrito;
   const cinema=d.personagem
-    ? `<div class="ficha-sec"><h3>🎬 Personagem do cinema com o mesmo perfil</h3><div class="ficha-cinema"><p><strong>${esc(d.personagem)}</strong>${d.personagem_obra?' ('+esc(d.personagem_obra)+')':''}</p>${d.personagem_motivo?`<p>${esc(d.personagem_motivo)}</p>`:''}</div></div>`
-    : `<div class="ficha-sec"><p style="font-size:12px;color:var(--text3)">Sem personagem do cinema: a resposta é anterior ao recurso ou a análise não foi gerada pela IA.</p></div>`;
+    ? `<div class="ficha-sec"><h3>Personagem do cinema com o mesmo perfil</h3><div class="ficha-cinema"><p><strong>${esc(d.personagem)}</strong>${d.personagem_obra?' ('+esc(d.personagem_obra)+')':''}</p>${d.personagem_motivo?`<p>${esc(d.personagem_motivo)}</p>`:''}</div></div>`
+    : `<div class="ficha-sec"><p class="apoio">Sem personagem do cinema: a resposta é anterior ao recurso ou a análise não foi gerada pela IA.</p></div>`;
 
   const detalhes=[
     d.distribuicao_linguagem?'Linguagens: '+d.distribuicao_linguagem:'',
@@ -921,18 +1017,18 @@ function abrirFicha(i){
   fundo.onclick=e=>{if(e.target===fundo)fecharFicha();};
   fundo.innerHTML=`<div class="ficha" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(d.nome)}">
     <div class="ficha-topo">
-      <div><h2>${esc(d.nome)||'—'}</h2><small>${esc(d.setor)||'—'} · ${esc(d.email)||'sem e-mail'} · ${esc(versao1(d))} · ${esc(d.data)||'—'}</small></div>
+      <div><h2>${esc(d.nome)||'–'}</h2><small>${esc(d.setor)||'–'} · ${esc(d.email)||'sem e-mail'} · ${esc(versao1(d))} · ${esc(d.data)||'–'}</small></div>
       <button class="ficha-fechar" type="button" onclick="fecharFicha()">Fechar</button>
     </div>
     <div class="ficha-corpo">
-      ${d.qualidade&&d.qualidade!=='OK'?`<div class="ficha-aviso">⚠ O preenchimento levantou alertas de qualidade (${esc(d.alertas)||'sem detalhe'}). Leia com essa ressalva.</div>`:''}
+      ${d.qualidade&&d.qualidade!=='OK'?`<div class="ficha-aviso">${IC('alerta')}<span>O preenchimento levantou alertas de qualidade (${esc(d.alertas)||'sem detalhe'}). Leia com essa ressalva.</span></div>`:''}
       <div class="ficha-tags">
-        ${tag(lc.bg,lc.c,'💬 '+(d.linguagem||'—')+(d.linguagem_secundaria?' (sec.: '+d.linguagem_secundaria+')':''))}
-        ${tag('#F1EFE8','#444441','🧠 '+(d.temperamento||'—')+(d.temperamento_secundario?' (sec.: '+d.temperamento_secundario+')':''))}
+        ${tag('Linguagem: '+(d.linguagem||'–')+(d.linguagem_secundaria?' (sec.: '+d.linguagem_secundaria+')':''))}
+        ${tag('Temperamento: '+(d.temperamento||'–')+(d.temperamento_secundario?' (sec.: '+d.temperamento_secundario+')':''))}
       </div>
       <div class="ficha-tags">
-        ${tag('#EEEDFE','#3C3489','🔑 '+(enea||'—'))}
-        ${tag('#E6F1FB','#0C447C','📊 '+(disc||'—'))}
+        ${tag('Eneagrama: '+(enea||'–'))}
+        ${tag('DISC: '+(disc||'–'))}
       </div>
       ${temTexto?`
         ${sec('Como é '+primeiro,paraGestor(d.quem_e,d.nome))}
@@ -990,6 +1086,8 @@ function verificarSenha(){
   return false;
 }
 
+// Alternador de tema (auto, claro, escuro): a barra superior traz o dela; sem barra, entra nas ações do painel.
+if(window.CmsTema)window.CmsTema.garantirBotao('.sidebar-actions','');
 carregarCFG();
 if(verificarSenha()){
   carregarDados();

@@ -1,0 +1,160 @@
+/* CÓPIA de Planilha_Mestra/_PADRAO_V2/gerados/tokens-v2.css (padrão visual v2, CMS/BNI).
+   Não editar aqui: a fonte é _PADRAO_V2/tokens-v2.json; depois de mudar lá, recopiar este arquivo.
+   O miolo entre TOKENS:START e TOKENS:END é idêntico ao gerado. */
+/* TOKENS:START */
+/* Tokens do padrão visual v2 (versão 2.0.0). Gerado de tokens-v2.json por sincronizar-tokens.ps1: NÃO editar à mão. */
+:root {
+  --fonte: "Google Sans","Segoe UI",system-ui,sans-serif;
+  --paper: #f3f5f2;
+  --surface: #ffffff;
+  --surface-2: #e8ece8;
+  --ink: #16211f;
+  --ink-2: #44534f;
+  --ink-3: #586763;
+  --line: #d3dbd6;
+  --line-ctl: #7d8c86;
+  --accent: #0f5c56;
+  --accent-strong: #0a4642;
+  --accent-soft: #dceae7;
+  --on-accent: #ffffff;
+  --good: #2c7341;
+  --good-soft: #e2f1e6;
+  --attn: #855400;
+  --attn-soft: #f8ecd2;
+  --serious: #a14509;
+  --serious-soft: #f9e5d8;
+  --crit: #b3261e;
+  --crit-soft: #fbe4e1;
+  --info: #2b568c;
+  --info-soft: #e3ecf7;
+  --on-crit: #ffffff;
+  --sombra: 0 1px 2px rgba(22,33,31,.08), 0 6px 16px -10px rgba(22,33,31,.22);
+  --bar: #1b2422;
+  --bar-hover: #26322f;
+  --bar-ink: #e9efec;
+  --bar-ink-2: #b4c2bd;
+  --bar-line: #2c3835;
+  --bar-accent: #4fb3a9;
+  --on-bar: #07201c;
+  --tv-bg: #0e1514;
+  --tv-ink: #e9efec;
+  --tv-ink-2: #b4c2bd;
+  --tv-line: #2c3835;
+  --tv-good: #6fcf8a;
+  --tv-bad: #f08a80;
+  --ouro: #d9a520;
+  --prata: #b9c3c6;
+  --bronze: #c27a3d;
+  --raio: 8px;
+  --raio-sm: 6px;
+  --raio-pilula: 999px;
+  --sombra-dialogo: 0 18px 40px -16px rgba(0,0,0,.45);
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 28px;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --dur-rapida: 120ms;
+  --dur-media: 180ms;
+  --dur-lenta: 700ms;
+  --linha-h: 40px;
+  --fs: 14px;
+  color-scheme: light;
+}
+:root[data-tema="escuro"] {
+  --paper: #141b1a;
+  --surface: #1b2422;
+  --surface-2: #232e2b;
+  --ink: #e9efec;
+  --ink-2: #b4c2bd;
+  --ink-3: #93a49f;
+  --line: #2c3835;
+  --line-ctl: #5f766e;
+  --accent: #4fb3a9;
+  --accent-strong: #7ecec4;
+  --accent-soft: #1e3532;
+  --on-accent: #07201c;
+  --good: #6fcf8a;
+  --good-soft: #1c3326;
+  --attn: #e3b54f;
+  --attn-soft: #35290f;
+  --serious: #ee9760;
+  --serious-soft: #38220f;
+  --crit: #f08a80;
+  --crit-soft: #3a1f1c;
+  --info: #8db6e8;
+  --info-soft: #1d2c42;
+  --on-crit: #2a0a08;
+  --sombra: none;
+  color-scheme: dark;
+}
+:root[data-marca="bni"] {
+  --bar-accent: #ef7b73;
+  --on-bar: #2a0a08;
+  --accent: #c62828;
+  --accent-strong: #8e1a1a;
+  --accent-soft: #fbe9e8;
+  --on-accent: #ffffff;
+}
+:root[data-marca="bni"][data-tema="escuro"] {
+  --accent: #ef7b73;
+  --accent-strong: #f5a7a1;
+  --accent-soft: #3a1f1c;
+  --on-accent: #2a0a08;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tema="auto"],
+  :root:not([data-tema]) {
+    --paper: #141b1a;
+    --surface: #1b2422;
+    --surface-2: #232e2b;
+    --ink: #e9efec;
+    --ink-2: #b4c2bd;
+    --ink-3: #93a49f;
+    --line: #2c3835;
+    --line-ctl: #5f766e;
+    --accent: #4fb3a9;
+    --accent-strong: #7ecec4;
+    --accent-soft: #1e3532;
+    --on-accent: #07201c;
+    --good: #6fcf8a;
+    --good-soft: #1c3326;
+    --attn: #e3b54f;
+    --attn-soft: #35290f;
+    --serious: #ee9760;
+    --serious-soft: #38220f;
+    --crit: #f08a80;
+    --crit-soft: #3a1f1c;
+    --info: #8db6e8;
+    --info-soft: #1d2c42;
+    --on-crit: #2a0a08;
+    --sombra: none;
+    color-scheme: dark;
+  }
+  :root[data-marca="bni"][data-tema="auto"],
+  :root[data-marca="bni"]:not([data-tema]) {
+    --accent: #ef7b73;
+    --accent-strong: #f5a7a1;
+    --accent-soft: #3a1f1c;
+    --on-accent: #2a0a08;
+  }
+}
+:root[data-densidade="compacta"] {
+  --linha-h: 32px;
+  --fs: 13px;
+}
+:root[data-densidade="ampla"] {
+  --linha-h: 48px;
+  --fs: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-rapida: 0ms;
+    --dur-media: 0ms;
+    --dur-lenta: 0ms;
+  }
+}
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* TOKENS:END */

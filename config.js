@@ -27,9 +27,16 @@ window.CONFIG_ESCOLA = {
   // Deixe "" para usar o ícone padrão (globo, arquivos em assets/favicon/).
   faviconUrl: "",
 
-  // Cores da identidade visual (formato #RRGGBB)
-  corPrimaria: "#0f5c56",   // cor institucional forte: cabeçalho, títulos
-  corSecundaria: "#0b4741", // cor de destaque: botões, seleções, barra de progresso
+  // Marca do padrão visual v2 (tokens em tokens-v2.css, tema Auto/Claro/Escuro em tema.js):
+  //   "cms"           verde-petróleo do Colégio Mundo do Saber
+  //   "bni"           vermelho BNI (só em botão, foco, item ativo, barra e link)
+  //   "personalizada" usa corSecundaria como acento (cabe a quem escolhe garantir contraste AA)
+  marca: "cms",
+
+  // Cores da identidade visual (formato #RRGGBB). Na tela quem manda é a marca acima;
+  // estas duas seguem para o e-mail, o PDF e a marca "personalizada".
+  corPrimaria: "#0f5c56",   // hex-ok: cor institucional (tokens: --accent claro)
+  corSecundaria: "#0a4642", // hex-ok: cor de destaque (tokens: --accent-strong claro)
 
   // URL do App da Web do Google Apps Script (veja CONFIGURACAO.md)
   urlAppsScript: "https://script.google.com/macros/s/AKfycbw93nCoG-IfMQCdLBtLsb60SZvT3ClZBeE6Lkm-yjBMq6EujKHXaeHrsgwERIolakSUCw/exec",
@@ -56,25 +63,25 @@ window.CONFIG_ESCOLA = {
       {
         nome: "CMS",
         itens: [
-          { nome: "Avisos de Vencimento",  icone: "🔔", url: "https://script.google.com/macros/s/AKfycbz7yppFxWfd62Bikg3Klmp4IDIc64RSooU5mdDsB4xx6kxaXtmOFNUlWVw9OCupWgZScw/exec" },
-          { nome: "B.I. Financeiro",       icone: "📊", url: "https://script.google.com/macros/s/AKfycbwf8KMNha-zaEc_H5Km8It6MxrFEsDyU6TF8jhNPxPbG3VjU1jJ_pcknQ5AxHvBqm0/exec" },
-          { nome: "Busca de Currículos",   icone: "📄", url: "https://script.google.com/a/macros/colegiomundodosaber.com.br/s/AKfycbwKD_EAWUCQQFSN0jxEFW9IeTn8FPtOAbou_dSlx56TJZRJIa71eOU_vvme30yXQmTi1w/exec" },
-          { nome: "Cobranças",             icone: "💰", url: "https://script.google.com/macros/s/AKfycbwZfLC7aH02yrnuWK9jUw9BhrczGNU4Yy90yKH0pU3jKG-bA2mXumHwuBSVYQ0MlEcmeg/exec" },
-          { nome: "Perfil Comportamental", icone: "🧭", url: "https://script.google.com/macros/s/AKfycbzBk6TW3cmioqepgvotL1Dnici_sCbY_yu9WagNaHIgCuhizwtSV-qJwBiS-6wzA6A/exec" },
-          { nome: "Rematrículas",          icone: "🎓", url: "https://script.google.com/a/macros/colegiomundodosaber.com.br/s/AKfycbzs3_XV5Wrj9rs_DKG350ppiZl3KotQ8QPgpJZmm_rsBM5biAcsdaW73X9aZ76bkL3xrQ/exec" }
+          { nome: "Avisos de Vencimento",  icone: "i-alerta", url: "https://script.google.com/macros/s/AKfycbz7yppFxWfd62Bikg3Klmp4IDIc64RSooU5mdDsB4xx6kxaXtmOFNUlWVw9OCupWgZScw/exec" },
+          { nome: "B.I. Financeiro",       icone: "i-grafico", url: "https://script.google.com/macros/s/AKfycbwf8KMNha-zaEc_H5Km8It6MxrFEsDyU6TF8jhNPxPbG3VjU1jJ_pcknQ5AxHvBqm0/exec" },
+          { nome: "Busca de Currículos",   icone: "i-documento", url: "https://script.google.com/a/macros/colegiomundodosaber.com.br/s/AKfycbwKD_EAWUCQQFSN0jxEFW9IeTn8FPtOAbou_dSlx56TJZRJIa71eOU_vvme30yXQmTi1w/exec" },
+          { nome: "Cobranças",             icone: "i-moeda", url: "https://script.google.com/macros/s/AKfycbwZfLC7aH02yrnuWK9jUw9BhrczGNU4Yy90yKH0pU3jKG-bA2mXumHwuBSVYQ0MlEcmeg/exec" },
+          { nome: "Perfil Comportamental", icone: "i-usuario", url: "https://script.google.com/macros/s/AKfycbzBk6TW3cmioqepgvotL1Dnici_sCbY_yu9WagNaHIgCuhizwtSV-qJwBiS-6wzA6A/exec" },
+          { nome: "Rematrículas",          icone: "i-lista", url: "https://script.google.com/a/macros/colegiomundodosaber.com.br/s/AKfycbzs3_XV5Wrj9rs_DKG350ppiZl3KotQ8QPgpJZmm_rsBM5biAcsdaW73X9aZ76bkL3xrQ/exec" }
         ]
       },
       {
         nome: "BNI",
         itens: [
-          { nome: "BNI Imperador", icone: "🤝", url: "https://script.google.com/macros/s/AKfycbza1ISrbDAYV9Z5IdyhDDzHKk_PFksb38OWJUgaP0FGhEi6szb5skrxretO2CFTd-85lQ/exec" },
-          { nome: "ROI BNI",       icone: "📊", url: "https://script.google.com/macros/s/AKfycbyvRHnTr5p9DP5FWI7CohXPTJYJT7SgvAVnyI11VwGioLsfievqpfwsdhPtF9iZXbHbug/exec" }
+          { nome: "BNI Imperador", icone: "i-pessoas", url: "https://script.google.com/macros/s/AKfycbza1ISrbDAYV9Z5IdyhDDzHKk_PFksb38OWJUgaP0FGhEi6szb5skrxretO2CFTd-85lQ/exec" },
+          { nome: "ROI BNI",       icone: "i-grafico", url: "https://script.google.com/macros/s/AKfycbyvRHnTr5p9DP5FWI7CohXPTJYJT7SgvAVnyI11VwGioLsfievqpfwsdhPtF9iZXbHbug/exec" }
         ]
       },
       {
         nome: "Ferramentas",
         itens: [
-          { nome: "Controle de Acesso", icone: "🔐", url: "https://script.google.com/a/macros/colegiomundodosaber.com.br/s/AKfycbzHRwDKNKrUzz8oH4GcO6m4uzfPZerXEm67U6PTMcy_FR5n6fz0KzBFfJ53BPxVeSCjJA/exec" }
+          { nome: "Controle de Acesso", icone: "i-cadeado", url: "https://script.google.com/a/macros/colegiomundodosaber.com.br/s/AKfycbzHRwDKNKrUzz8oH4GcO6m4uzfPZerXEm67U6PTMcy_FR5n6fz0KzBFfJ53BPxVeSCjJA/exec" }
         ]
       }
     ]
@@ -88,7 +95,7 @@ window.CONFIG_ESCOLA = {
     latitude: null,           // opcional: preencha lat/lon para dispensar a busca pelo nome
     longitude: null,
     unidade: "C",             // "C" (Celsius) ou "F" (Fahrenheit)
-    mostrarConfiguracoes: true // false esconde o botão ⚙ do card
+    mostrarConfiguracoes: true // false esconde o botão de configuração do card
   },
 
   // ----------------------------------------------------------

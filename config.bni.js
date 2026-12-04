@@ -26,8 +26,12 @@ window.CONFIG_ESCOLA = {
   // (assets/favicon/); para o BNI, informe a URL da própria logo.
   faviconUrl: "",
 
-  corPrimaria: "#c8102e",
-  corSecundaria: "#e04b60",
+  // Marca do padrão visual v2: "bni" liga o vermelho BNI dos tokens (tokens-v2.css).
+  marca: "bni",
+
+  // Cores de marca (e-mail, PDF e marca "personalizada"); na tela quem manda é a marca acima.
+  corPrimaria: "#c62828",   // hex-ok: vermelho BNI v2 (tokens: --accent claro)
+  corSecundaria: "#8e1a1a", // hex-ok: tom forte do BNI v2 (tokens: --accent-strong claro)
 
   // Cada organização tem a SUA planilha e o SEU Apps Script.
   // Cole aqui a URL do App da Web do grupo (veja CONFIGURACAO.md).

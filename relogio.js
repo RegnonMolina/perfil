@@ -53,17 +53,17 @@
 
   var CSS =
     "#flip-clock{display:flex;align-items:center;gap:12px;max-width:fit-content;" +
-    "margin:0 0 16px 0;padding:8px 14px;border-radius:10px;background:#1e293b;color:#f1f5f9;" +
+    "margin:0 0 16px 0;padding:8px 14px;border-radius:var(--raio,8px);background:var(--bar,#1b2422);color:var(--bar-ink,#e9efec);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "font-family:inherit;font-size:13px;line-height:1.35}" +
     "#flip-clock[hidden]{display:none}" +
     "#flip-clock .fc-mostrador{display:flex;align-items:center;gap:3px}" +
     "#flip-clock .fc-info{display:flex;flex-direction:column;gap:1px}" +
-    "#flip-clock .fc-dia{opacity:.7;font-size:11px;white-space:nowrap}" +
-    "#flip-clock .fc-data{opacity:.7;font-size:11px;white-space:nowrap}" +
-    "#flip-clock .fc-sufixo{opacity:.7;font-size:11px;letter-spacing:.06em;align-self:flex-start;margin-top:2px}" +
+    "#flip-clock .fc-dia{color:var(--bar-ink-2,#b4c2bd);font-size:13px;white-space:nowrap}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#flip-clock .fc-data{color:var(--bar-ink-2,#b4c2bd);font-size:13px;white-space:nowrap}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#flip-clock .fc-sufixo{color:var(--bar-ink-2,#b4c2bd);font-size:13px;align-self:flex-start;margin-top:2px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
 
     // Separador ":" entre os grupos — pisca junto com o segundo.
-    "#flip-clock .fc-sep{font-size:17px;font-weight:bold;opacity:.55;padding:0 1px;" +
+    "#flip-clock .fc-sep{font-size:17px;font-weight:700;opacity:.55;padding:0 1px;" +
     "animation:fcPisca 1s steps(1,end) infinite}" +
     "@keyframes fcPisca{0%,50%{opacity:.55}50.01%,100%{opacity:.18}}" +
 
@@ -71,10 +71,10 @@
     // Caixa com perspectiva; as duas metades estáticas ficam sempre
     // visíveis e as duas abas só existem durante a virada.
     "#flip-clock .fc-digito{position:relative;width:22px;height:32px;" +
-    "perspective:90px;font-size:22px;font-weight:bold;line-height:32px;text-align:center;" +
+    "perspective:90px;font-size:22px;font-weight:700;line-height:32px;text-align:center;" +
     "font-variant-numeric:tabular-nums}" +
     "#flip-clock .fc-face,#flip-clock .fc-aba{position:absolute;left:0;width:100%;height:50%;" +
-    "overflow:hidden;background:#0f172a;color:#f1f5f9;backface-visibility:hidden}" +
+    "overflow:hidden;background:var(--tv-bg,#0e1514);color:var(--tv-ink,#e9efec);backface-visibility:hidden}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#flip-clock .fc-topo,#flip-clock .fc-aba-topo{top:0;border-radius:4px 4px 0 0;" +
     "border-bottom:1px solid rgba(0,0,0,.55);transform-origin:50% 100%}" +
     "#flip-clock .fc-baixo,#flip-clock .fc-aba-baixo{bottom:0;border-radius:0 0 4px 4px;" +

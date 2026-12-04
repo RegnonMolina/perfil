@@ -108,11 +108,12 @@ nome: "Colégio Exemplo",
 subtitulo: "Avaliação de Perfil Comportamental",
 logoUrl: "https://exemplo.com/logo.png",   // ou "" para sem logo
 faviconUrl: "",             // ícone da aba; "" usa o globo padrão (assets/favicon/)
-corPrimaria: "#1f4788",     // cor institucional (cabeçalho, títulos)
-corSecundaria: "#667eea",   // cor de destaque (botões, seleções)
+marca: "cms",              // padrão visual v2: "cms" (verde-petróleo), "bni" (vermelho) ou "personalizada"
+corPrimaria: "#0f5c56",     // cor de marca: e-mail e PDF (na tela quem manda é a "marca")
+corSecundaria: "#0a4642",   // cor de destaque: vira o acento da tela só na marca "personalizada"
 urlAppsScript: "https://script.google.com/macros/s/SEU_ID/exec",
 emailGestor: "gestor@colegioexemplo.com.br",
-rodape: "© Colégio Exemplo — Recursos Humanos",
+rodape: "© Colégio Exemplo · Recursos Humanos",
 
 // Vocabulário usado na tela, no e-mail e na análise da IA
 contexto: {
@@ -129,13 +130,17 @@ O bloco `contexto` é o que permite um único backend atender o colégio e o gru
 networking sem manter duas cópias do `Codigo.gs`. Veja `config.bni.js` para um
 exemplo completo com outro vocabulário.
 
-Essas cores e textos se aplicam automaticamente a **tudo**: teste, tela de resultado, PDF, e-mails e dashboard.
+Esses textos se aplicam automaticamente a **tudo**: teste, tela de resultado, PDF, e-mails e dashboard.
+
+**Cores e tema (padrão visual v2).** A tela não usa mais as duas cores soltas: usa os tokens do padrão CMS/BNI em `tokens-v2.css` (cópia do gerado em `Planilha_Mestra/_PADRAO_V2`; não editar à mão). `marca: "cms"` dá o verde-petróleo, `marca: "bni"` dá o vermelho BNI (veja `config.bni.js`) e `marca: "personalizada"` usa `corSecundaria` como acento (quem escolhe a cor responde pelo contraste mínimo de 4,5:1 nos dois temas). `corPrimaria` e `corSecundaria` continuam seguindo para o e-mail e o PDF. O tema é automático (segue o sistema operacional) e a pessoa alterna entre automático, claro e escuro no botão de tema da barra; a escolha fica no navegador (chave `cms-tema`). Os ícones do menu da barra são nomes de símbolo do sprite embutido (`i-moeda`, `i-grafico`...) e não mais emoji.
+
+**Ao atualizar um clone antigo:** se o seu `config.js` não tem o campo `marca` e usa uma `corSecundaria` própria, a tela continua com a sua cor (tratada como `personalizada`). Se a cor era a padrão antiga do CMS, passa para a marca CMS nova; se era a do BNI (`#e04b60` ou `#8e1a1a`), continua BNI. Para fixar, escreva `marca` no `config.js`. No BNI, `corPrimaria` passa a `#c62828`, e esse valor segue para o e-mail e o PDF.
 
 **Ícone da aba (favicon).** As três páginas já vêm com o globo de `assets/favicon/` (`favicon.ico` com 16/32/48 px, `favicon-192.png` para Android, `apple-touch-icon.png` 180 px para iOS e `favicon-512.png`, a matriz de onde os outros são gerados). Para usar outro ícone, basta preencher `faviconUrl` com uma URL pública de PNG ou ICO quadrado: as páginas trocam todos os `<link>` de ícone por ela. Esse mesmo globo serve para os outros sistemas da organização: em um App da Web do Apps Script, use `HtmlService.createHtmlOutput(...).setFaviconUrl("https://SEU_USUARIO.github.io/NOME_DO_REPOSITORIO/assets/favicon/favicon-192.png")` (o Apps Script aceita PNG ou ICO por URL pública, não aceita SVG nem `data:`).
 
 **Instalar como app no celular (PWA).** O `manifest.webmanifest` da raiz, ligado no `index.html` e no `dashboard.html`, faz o Chrome do Android oferecer **Instalar app** (menu ⋮): o Perfil vira um app de verdade, com ícone do globo, abre sem barra de endereço e aparece entre os apps instalados. No iPhone: Safari > Compartilhar > **Adicionar à Tela de Início**. Outra organização edita `name` e `short_name` no manifesto e, se quiser outro ícone, troca os PNGs de `assets/favicon/` (`favicon-192.png`, `favicon-512.png` e `favicon-maskable-512.png`, este com o desenho menor e fundo opaco, porque o Android recorta o ícone em círculo). O `faviconUrl` do `config.js` troca só o ícone da aba, não o do app instalado.
 
-> 💡 Também dá para ajustar pelo botão **⚙️ Personalizar** dentro das páginas — útil para testar cores ao vivo — mas esses ajustes valem só para o navegador de quem mexeu. O que vale para todo mundo é o `config.js`.
+> Também dá para ajustar pelo botão **Personalizar** dentro das páginas, útil para testar cores ao vivo, mas esses ajustes valem só para o navegador de quem mexeu. O que vale para todo mundo é o `config.js`.
 
 ### 1.2 Card de clima no topo das páginas
 
