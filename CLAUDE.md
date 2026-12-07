@@ -8,7 +8,7 @@ Sistema white-label de perfil comportamental: 21 perguntas (até 23 com desempat
 ## Arquitetura
 - Front estático em GitHub Pages (repo `RegnonMolina/perfil`, branch `main`). Este é o sistema real de perfil comportamental (o `13_PERFIL_COMPORTAMENTAL_WEBAPP` é legado).
 - Back em Apps Script (`apps-script/Codigo.gs`, ~1.000+ linhas): grava na planilha, gera análise com IA (Claude) e envia e-mails.
-- `.clasp.json` na raiz (scriptId, `rootDir: apps-script`). Deploy no deployment fixo pelo workflow `.github/workflows/deploy-apps-script.yml` (ID no próprio arquivo; é o mesmo da URL pública, nunca criar deployment novo).
+- `.clasp.json` na raiz (scriptId, `rootDir: apps-script`). Deploy no deployment fixo pelo workflow `.github/workflows/deploy-apps-script.yml` (ID no próprio arquivo; é o mesmo da URL pública, nunca criar deployment novo). Desde 2026-12-07 o fluxo só publica se mudar `apps-script/`, `.clasp.json` ou a linha `urlAppsScript` do `config.js`; mudança só de menu no `config.js` termina verde sem publicar (passo "Detectar se o backend mudou"). Execução manual sempre publica. O segredo `CLASPRC_JSON` ainda não existe, então publicação real falha no passo "Verificar credencial".
 
 ## Arquivos-chave
 - `config.js`: única edição por organização (nome, logo, cores, `urlAppsScript`, bloco `contexto`). `config.bni.js`: exemplo BNI.
