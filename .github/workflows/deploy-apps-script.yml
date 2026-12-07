@@ -33,13 +33,38 @@ jobs:
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # (2026-12-07) O config.js está nos paths por causa da urlAppsScript (o ID precisa bater com o
+      # DEPLOYMENT_ID). Mudança só de menu no config.js não mexe no backend: nesse caso não publica
+      # nada e o fluxo termina verde, em vez de falhar à toa. Execução manual sempre publica.
+      - name: Detectar se o backend mudou
+        id: mudou
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Push forçado pode deixar o "before" fora do histórico: aí publica (o diff falharia com bash -e).
+          git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null || { echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          ARQS=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")
+          if echo "$ARQS" | grep -qE '^(apps-script/|\.clasp\.json$)'; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff "${{ github.event.before }}" "${{ github.sha }}" -- config.js | grep -E '^[+-][^+-]' | grep -q 'urlAppsScript'; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "publicar=false" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Backend sem mudança::Só o config.js mudou, sem tocar a urlAppsScript: nada a publicar no Apps Script."
 
       - name: Instalar Node
+        if: steps.mudou.outputs.publicar == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Verificar credencial
+        if: steps.mudou.outputs.publicar == 'true'
         run: |
           if [ -z "${{ secrets.CLASPRC_JSON }}" ]; then
             echo "::error title=Segredo ausente::O segredo CLASPRC_JSON não está configurado, então o backend NÃO foi publicado. Enquanto isso, o Apps Script continua na versão antiga. Veja CONFIGURACAO.md, seção 'Publicação automática', ou publique manualmente pelo editor do Apps Script."
@@ -47,6 +72,7 @@ jobs:
           fi
 
       - name: Conferir se a implantação bate com o config.js
+        if: steps.mudou.outputs.publicar == 'true'
         run: |
           # Um ID divergente publicaria numa URL que o site não usa: o deploy
           # "passaria" e mesmo assim o backend em produção seguiria antigo.
@@ -57,6 +83,7 @@ jobs:
           echo "ID da implantação confere com o config.js."
 
       - name: Descobrir a versão declarada no código
+        if: steps.mudou.outputs.publicar == 'true'
         id: versao
         run: |
           VERSAO=$(grep -oP 'var VERSAO_BACKEND = "\K[^"]+' apps-script/Codigo.gs)
@@ -68,18 +95,23 @@ jobs:
           echo "Versão a publicar: $VERSAO"
 
       - name: Instalar clasp
+        if: steps.mudou.outputs.publicar == 'true'
         run: npm install -g @google/clasp@2.4.2
 
       - name: Autenticar
+        if: steps.mudou.outputs.publicar == 'true'
         run: echo '${{ secrets.CLASPRC_JSON }}' > ~/.clasprc.json
 
       - name: Enviar código para o Apps Script (clasp push)
+        if: steps.mudou.outputs.publicar == 'true'
         run: clasp push -f
 
       - name: Publicar nova versão na implantação existente (URL preservada)
+        if: steps.mudou.outputs.publicar == 'true'
         run: clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "Publicação automática via GitHub Actions ($GITHUB_SHA)"
 
       - name: Conferir a versão que ficou no ar
+        if: steps.mudou.outputs.publicar == 'true'
         run: |
           # Fecha o ciclo: sem esta conferência, um deploy que falha pela metade
           # passa como sucesso e o problema só aparece nos dados dos usuários.
