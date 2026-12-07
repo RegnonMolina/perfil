@@ -45,6 +45,8 @@ jobs:
           if [ "${{ github.event_name }}" != "push" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
             echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Push forçado pode deixar o "before" fora do histórico: aí publica (o diff falharia com bash -e).
+          git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null || { echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0; }
           ARQS=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")
           if echo "$ARQS" | grep -qE '^(apps-script/|\.clasp\.json$)'; then
             echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0
