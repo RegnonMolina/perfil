@@ -144,7 +144,7 @@ Esses textos se aplicam automaticamente a **tudo**: teste, tela de resultado, PD
 
 ### 1.2 Card de clima no topo das páginas
 
-O `clima.js` insere um cartãozinho com a temperatura e a condição do tempo no topo do questionário e do dashboard. Os dados vêm da [Open-Meteo](https://open-meteo.com), que é **gratuita e não exige cadastro nem chave de API**.
+O `clima.js` insere um cartãozinho com a temperatura e a condição do tempo no topo do questionário e do dashboard. Os dados vêm da [Open-Meteo](https://open-meteo.com), que é **gratuita e não exige cadastro nem chave de API**. Se a Open-Meteo recusar a consulta (por exemplo, cota diária estourada, erro 429, comum quando muitos aparelhos saem pelo mesmo IP), o card usa como reserva o [MET Norway](https://api.met.no), também gratuito e sem chave. Se as duas falharem, o card fica escondido.
 
 Por padrão o card usa a **localização atual do dispositivo** de quem está acessando (o navegador pede permissão na primeira vez). Se a permissão for negada, ignorada ou indisponível, ele cai sozinho para a cidade definida no `config.js` — o card sempre aparece.
 
@@ -385,7 +385,7 @@ Pronto: o teste dele terá a cara do colégio dele, salvando na planilha dele, s
 
 **Posso mudar as perguntas?** As perguntas do instrumento ficam em `index.html` (constantes `PERGUNTAS_LINGUAGEM`, `AFIRMACOES_TEMP` e `BLOCOS_ENEAGRAMA`). Recomendamos não alterar, para manter a validade do teste e a comparabilidade entre resultados.
 
-**O card de clima tem custo ou precisa de chave?** Não. Ele usa a API pública da Open-Meteo, sem cadastro e sem chave. Para desligar, coloque `exibir: false` no bloco `clima` do `config.js`.
+**O card de clima tem custo ou precisa de chave?** Não. Ele usa a API pública da Open-Meteo, sem cadastro e sem chave, com o MET Norway como reserva (também sem chave). Para desligar, coloque `exibir: false` no bloco `clima` do `config.js`.
 
 **Por que o card mostra a cidade do `config.js` em vez de onde estou?** A localização do dispositivo depende de permissão do navegador e de HTTPS, e é bloqueada dentro do iframe do Apps Script. Nesses casos o card usa a cidade configurada. Pelo botão ⚙ dá para fixar outra cidade a qualquer momento.
 
