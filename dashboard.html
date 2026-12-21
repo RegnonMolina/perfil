@@ -427,7 +427,7 @@ let CFG={
   nome:ESCOLA.nome||'Colégio',
   sheetUrl:ESCOLA.urlAppsScript||'',
   logoUrl:ESCOLA.logoUrl||'',
-  cor:ESCOLA.corPrimaria||'#0f5c56', // hex-ok: padrão de marca CMS quando o config.js não define
+  cor:ESCOLA.corPrimaria||'#1c1f22', // hex-ok: padrão de marca CMS quando o config.js não define
   // Token do gestor: NUNCA vem do config.js (que é público neste site estático).
   // Ele vive nas Propriedades do Script, é digitado aqui uma vez e fica só
   // neste navegador. É ele que autoriza a leitura dos dados no Apps Script.
@@ -501,7 +501,7 @@ function aplicarBrandingDash(){
   // Padrão v2: o acento vem dos tokens (marca CMS ou BNI, escolhida em tema.js pelo config.js).
   // Só vira cor própria com a marca "personalizada" ou quando a cor foi trocada na caixa de
   // configuração (valor diferente do config.js; os padrões antigos salvos contam como "não trocou").
-  const COR_LEGADA=['#0f5c56','#c8102e']; // hex-ok: padrões anteriores do config.js
+  const COR_LEGADA=['#0f5c56','#0a4642','#c8102e']; // hex-ok: padrões anteriores do config.js
   const trocou=String(CFG.cor).toLowerCase()!==String(ESCOLA.corPrimaria||'').toLowerCase()&&!COR_LEGADA.includes(String(CFG.cor).toLowerCase());
   if(window.CmsTema)window.CmsTema.corPersonalizada(window.CmsTema.marcaEfetiva(ESCOLA)==='personalizada'?(ESCOLA.corSecundaria||CFG.cor):(trocou?CFG.cor:''));
   document.title=`Dashboard · ${CFG.nome}`;

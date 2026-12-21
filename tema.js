@@ -61,7 +61,7 @@
     var sec = String(c.corSecundaria || "").toLowerCase();
     // Padrões do BNI (antigo e v2): clone BNI sem o campo "marca" continua BNI.
     if (sec === "#e04b60" || sec === "#8e1a1a") return "bni"; // hex-ok: valores do BNI só para comparar
-    var cms = ["#0b4741", "#0a4642"]; // hex-ok: valores antigos do CMS só para comparar
+    var cms = ["#0b4741", "#0a4642", "#0b7a4b"]; // hex-ok: valores antigos do CMS só para comparar
     return sec && cms.indexOf(sec) === -1 ? "personalizada" : "cms";
   }
 

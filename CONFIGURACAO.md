@@ -109,8 +109,8 @@ subtitulo: "Avaliação de Perfil Comportamental",
 logoUrl: "https://exemplo.com/logo.png",   // ou "" para sem logo
 faviconUrl: "",             // ícone da aba; "" usa o globo padrão (assets/favicon/)
 marca: "cms",              // padrão visual v2: "cms" (verde-petróleo), "bni" (vermelho) ou "personalizada"
-corPrimaria: "#0f5c56",     // cor de marca: e-mail e PDF (na tela quem manda é a "marca")
-corSecundaria: "#0a4642",   // cor de destaque: vira o acento da tela só na marca "personalizada"
+corPrimaria: "#1c1f22",     // cor de marca: e-mail e PDF (na tela quem manda é a "marca")
+corSecundaria: "#0b7a4b",   // cor de destaque: vira o acento da tela só na marca "personalizada"
 urlAppsScript: "https://script.google.com/macros/s/SEU_ID/exec",
 emailGestor: "gestor@colegioexemplo.com.br",
 rodape: "© Colégio Exemplo · Recursos Humanos",

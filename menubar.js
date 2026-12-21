@@ -55,14 +55,14 @@
   var CSS =
     "#cms-menubar{position:fixed;top:0;left:0;right:0;z-index:300;" +
     "display:flex;align-items:center;gap:4px;height:" + ALTURA + "px;padding:0 14px;" +
-    "background:var(--bar,#1b2422);border-bottom:1px solid var(--bar-line,#2c3835);color:var(--bar-ink,#e9efec);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "background:var(--bar,#1c1f22);border-bottom:1px solid var(--bar-line,#343a3f);color:var(--bar-ink,#edf0ee);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "font-family:var(--fonte,'Google Sans','Segoe UI',system-ui,sans-serif);box-sizing:border-box}" +
     "#cms-menubar *{box-sizing:border-box}" +
     "#cms-menubar svg.i{width:16px;height:16px}" +
-    "#cms-menubar :focus-visible{outline:2px solid var(--bar-accent,#4fb3a9);outline-offset:2px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar :focus-visible{outline:2px solid var(--bar-accent,#10b26c);outline-offset:2px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
 
     "#cms-menubar .mb-brand{display:flex;align-items:center;gap:10px;padding-right:14px;" +
-    "margin-right:6px;border-right:1px solid var(--bar-line,#2c3835)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "margin-right:6px;border-right:1px solid var(--bar-line,#343a3f)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     // Logo oficial é colorido: placa branca FIXA nos dois temas (a barra é escura sempre; --surface escurece e some).
     "#cms-menubar .mb-brand img{height:30px;width:auto;display:block;background:#ffffff;" + // hex-ok: placa do logo, igual ao PDF
     "border-radius:var(--raio-sm,6px);padding:2px 6px}" +
@@ -72,32 +72,32 @@
     "#cms-menubar .mb-menus{display:flex;align-items:center;gap:2px;position:relative}" +
     "#cms-menubar .mb-menu{position:relative}" +
     "#cms-menubar .mb-btn{display:flex;align-items:center;gap:6px;border:none;background:transparent;" +
-    "color:var(--bar-ink,#e9efec);padding:8px 12px;border-radius:var(--raio-sm,6px);cursor:pointer;font-family:inherit;" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "color:var(--bar-ink,#edf0ee);padding:8px 12px;border-radius:var(--raio-sm,6px);cursor:pointer;font-family:inherit;" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "font-size:13.5px;font-weight:500;white-space:nowrap;flex:0 0 auto;min-height:36px}" +
-    "#cms-menubar .mb-btn:hover,#cms-menubar .mb-menu.aberto .mb-btn{background:var(--bar-hover,#26322f)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar .mb-btn:hover,#cms-menubar .mb-menu.aberto .mb-btn{background:var(--bar-hover,#2b3035)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#cms-menubar .mb-btn .mb-chev{opacity:.7;transition:transform var(--dur-rapida,120ms) var(--ease,cubic-bezier(.22,1,.36,1))}" +
     "#cms-menubar .mb-menu.aberto .mb-btn .mb-chev{transform:rotate(180deg)}" +
 
     // Painel suspenso: borda de 1 px e sombra (sem faixa colorida no topo).
     "#cms-menubar .mb-dropdown{display:none;position:absolute;top:calc(100% + 6px);left:0;" +
-    "min-width:260px;max-width:calc(100vw - 24px);background:var(--surface,#ffffff);border:1px solid var(--line,#d3dbd6);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "min-width:260px;max-width:calc(100vw - 24px);background:var(--surface,#ffffff);border:1px solid var(--line,#d3d9d6);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "border-radius:var(--raio,8px);box-shadow:var(--sombra-dialogo,0 18px 40px -16px rgba(0,0,0,.45));padding:6px;z-index:30}" +
     "#cms-menubar .mb-menu.aberto .mb-dropdown{display:block}" +
 
     "#cms-menubar .mb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:36px;" +
     "border-radius:var(--raio-sm,6px);border:none;background:transparent;width:100%;text-align:left;" +
-    "color:var(--ink,#16211f);text-decoration:none;font-size:13.5px;font-weight:400;cursor:pointer}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "color:var(--ink,#1c1f22);text-decoration:none;font-size:13.5px;font-weight:400;cursor:pointer}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#cms-menubar a.mb-item:hover{background:var(--accent-soft,#dceae7)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
-    "#cms-menubar .mb-dropdown :focus-visible{outline-color:var(--accent,#0f5c56)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar .mb-dropdown :focus-visible{outline-color:var(--accent-strong,#0b7a4b)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#cms-menubar .mb-item.mb-atual{color:var(--ink-3,#586763);cursor:default}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
-    "#cms-menubar .mb-dropdown .mb-icone{display:inline-flex;width:16px;justify-content:center;color:var(--accent,#0f5c56)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar .mb-dropdown .mb-icone{display:inline-flex;width:16px;justify-content:center;color:var(--accent-strong,#0b7a4b)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
 
     "#cms-menubar .mb-right{margin-left:auto;display:flex;align-items:center;gap:14px}" +
 
     // Alternador de tema (ícone sol, lua ou ajuste para o automático).
     "#cms-menubar .mb-tema{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;" +
-    "border:none;background:transparent;color:var(--bar-ink,#e9efec);border-radius:var(--raio-sm,6px);cursor:pointer}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
-    "#cms-menubar .mb-tema:hover{background:var(--bar-hover,#26322f)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "border:none;background:transparent;color:var(--bar-ink,#edf0ee);border-radius:var(--raio-sm,6px);cursor:pointer}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar .mb-tema:hover{background:var(--bar-hover,#2b3035)}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
 
     // ── Clima e relógio dentro da barra ──
     // Os dois cards se montam sozinhos no #clima-topo (clima.js e
@@ -105,22 +105,22 @@
     // aparência: sem as pílulas do corpo da página, no tom da barra.
     "#cms-menubar #clima-topo{display:flex;align-items:center;gap:10px;" +
     "max-width:none;margin:0;flex-wrap:nowrap}" +
-    "#cms-menubar #weather-card{margin:0;padding:0;background:transparent;color:var(--bar-ink,#e9efec);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar #weather-card{margin:0;padding:0;background:transparent;color:var(--bar-ink,#edf0ee);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "gap:7px;font-size:13px;border-radius:0}" +
     "#cms-menubar #weather-card .wc-temp{font-size:13px}" +
-    "#cms-menubar #weather-card .wc-local{font-size:13px;color:var(--bar-ink-2,#b4c2bd);opacity:1}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
-    "#cms-menubar #weather-card .wc-config{background:var(--bar-hover,#26322f);color:var(--bar-ink,#e9efec);font-size:13px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
-    "#cms-menubar #flip-clock{margin:0;padding:0;background:transparent;color:var(--bar-ink,#e9efec);gap:9px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar #weather-card .wc-local{font-size:13px;color:var(--bar-ink-2,#a9b1ae);opacity:1}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar #weather-card .wc-config{background:var(--bar-hover,#2b3035);color:var(--bar-ink,#edf0ee);font-size:13px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar #flip-clock{margin:0;padding:0;background:transparent;color:var(--bar-ink,#edf0ee);gap:9px}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#cms-menubar #flip-clock .fc-digito{width:16px;height:24px;font-size:16px;line-height:24px}" +
     "#cms-menubar #flip-clock .fc-baixo span,#cms-menubar #flip-clock .fc-aba-baixo span" +
     "{margin-top:-12px}" +
     "#cms-menubar #flip-clock .fc-sep{font-size:13px}" +
     "#cms-menubar #flip-clock .fc-dia,#cms-menubar #flip-clock .fc-data" +
-    "{font-size:13px;color:var(--bar-ink-2,#b4c2bd);opacity:1}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "{font-size:13px;color:var(--bar-ink-2,#a9b1ae);opacity:1}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     // Em tela larga ficam relógio e clima; só em celular estreito (abaixo de 440 px) somem.
     "@media (max-width:1000px){#cms-menubar #flip-clock .fc-info{display:none}}" +
     "@media (max-width:440px){#cms-menubar #clima-topo{display:none}}" +
-    "#cms-menubar .mb-quem{font-size:13px;color:var(--bar-ink-2,#b4c2bd);white-space:nowrap;display:flex;" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "#cms-menubar .mb-quem{font-size:13px;color:var(--bar-ink-2,#a9b1ae);white-space:nowrap;display:flex;" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "align-items:center;gap:7px}" +
     "#cms-menubar .mb-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;" +
     "display:block;flex:0 0 auto}" +

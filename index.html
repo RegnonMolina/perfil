@@ -1252,11 +1252,11 @@
             nome: "Colégio",
             subtitulo: "Avaliação de Perfil Comportamental",
             logoUrl: "",
-            // Marca v2: "cms" (verde-petróleo), "bni" (vermelho) ou "personalizada" (acento = corSecundaria).
+            // Marca v2: "cms" (Verde Esmeralda), "bni" (vermelho) ou "personalizada" (acento = corSecundaria).
             marca: "cms",
             // Cores de marca da organização: vão para o e-mail e o PDF (fora do tema da tela). hex-ok: valor de marca
-            corPrimaria: "#0f5c56", // hex-ok
-            corSecundaria: "#0a4642", // hex-ok
+            corPrimaria: "#1c1f22", // hex-ok
+            corSecundaria: "#0b7a4b", // hex-ok
             urlAppsScript: "",
             emailGestor: "",
             rodape: "",
@@ -1310,7 +1310,7 @@
             // diálogo Personalizar (valor diferente do config.js; as cores antigas salvas nesse diálogo
             // contam como "não trocou", senão prenderiam o navegador numa cor velha).
             const base = window.CONFIG_ESCOLA || {};
-            const COR_LEGADA = ["#0b4741", "#e04b60"]; // hex-ok: padrões anteriores do config.js
+            const COR_LEGADA = ["#0b4741", "#e04b60", "#0a4642", "#0f5c56", "#8e1a1a", "#c62828"]; // hex-ok: padrões anteriores do config.js
             const trocou = branding.corSecundaria !== (base.corSecundaria || BRANDING_PADRAO.corSecundaria) &&
                 COR_LEGADA.indexOf(String(branding.corSecundaria).toLowerCase()) === -1;
             if (window.CmsTema) {

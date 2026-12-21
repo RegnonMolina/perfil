@@ -25,7 +25,7 @@ test("dashboard real: #m-total e #m-setores correm até o valor; cards de texto 
   try {
     const page = await browser.newPage();
     await page.addInitScript((url) => {
-      localStorage.setItem("dashCFG", JSON.stringify({ nome: "Teste", sheetUrl: url, token: "token-simulado", cor: "#0f5c56", view: "table" }));
+      localStorage.setItem("dashCFG", JSON.stringify({ nome: "Teste", sheetUrl: url, token: "token-simulado", cor: "#1c1f22", view: "table" }));
     }, URL_SIM);
     await page.addInitScript(() => {
       window.__amostra = { t: [], s: [], ling: [] };
