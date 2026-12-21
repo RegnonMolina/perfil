@@ -15,6 +15,7 @@
   --line-ctl: #79847f;
   --accent: #10b26c;
   --accent-strong: #0b7a4b;
+  --accent-hover: #0e9a5e;
   --accent-soft: #d9f0e4;
   --on-accent: #1c1f22;
   --good: #2c7341;
@@ -74,6 +75,7 @@
   --line-ctl: #6b747a;
   --accent: #10b26c;
   --accent-strong: #10b26c;
+  --accent-hover: #0e9a5e;
   --accent-soft: #17352a;
   --on-accent: #1c1f22;
   --good: #6fcf8a;
@@ -95,12 +97,14 @@
   --on-bar: #2a0a08;
   --accent: #c62828;
   --accent-strong: #8e1a1a;
+  --accent-hover: #8e1a1a;
   --accent-soft: #fbe9e8;
   --on-accent: #ffffff;
 }
 :root[data-marca="bni"][data-tema="escuro"] {
   --accent: #ef7b73;
   --accent-strong: #f5a7a1;
+  --accent-hover: #f5a7a1;
   --accent-soft: #3a1f1c;
   --on-accent: #2a0a08;
 }
@@ -117,6 +121,7 @@
     --line-ctl: #6b747a;
     --accent: #10b26c;
     --accent-strong: #10b26c;
+    --accent-hover: #0e9a5e;
     --accent-soft: #17352a;
     --on-accent: #1c1f22;
     --good: #6fcf8a;
@@ -137,6 +142,7 @@
   :root[data-marca="bni"]:not([data-tema]) {
     --accent: #ef7b73;
     --accent-strong: #f5a7a1;
+    --accent-hover: #f5a7a1;
     --accent-soft: #3a1f1c;
     --on-accent: #2a0a08;
   }
