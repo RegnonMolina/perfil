@@ -53,7 +53,7 @@
 
   var CSS =
     "#flip-clock{display:flex;align-items:center;gap:12px;max-width:fit-content;" +
-    "margin:0 0 16px 0;padding:8px 14px;border-radius:var(--raio,8px);background:var(--bar,#1b2422);color:var(--bar-ink,#e9efec);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "margin:0 0 16px 0;padding:8px 14px;border-radius:var(--raio,8px);background:var(--bar,#1c1f22);color:var(--bar-ink,#edf0ee);" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "font-family:inherit;font-size:13px;line-height:1.35}" +
     "#flip-clock[hidden]{display:none}" +
     "#flip-clock .fc-mostrador{display:flex;align-items:center;gap:3px}" +
@@ -74,7 +74,7 @@
     "perspective:90px;font-size:22px;font-weight:700;line-height:32px;text-align:center;" +
     "font-variant-numeric:tabular-nums}" +
     "#flip-clock .fc-face,#flip-clock .fc-aba{position:absolute;left:0;width:100%;height:50%;" +
-    "overflow:hidden;background:var(--tv-bg,#0e1514);color:var(--tv-ink,#e9efec);backface-visibility:hidden}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
+    "overflow:hidden;background:var(--tv-bg,#1c1f22);color:var(--tv-ink,#edf0ee);backface-visibility:hidden}" + // hex-ok: fallback v2 quando a página não carrega tokens-v2.css
     "#flip-clock .fc-topo,#flip-clock .fc-aba-topo{top:0;border-radius:4px 4px 0 0;" +
     "border-bottom:1px solid rgba(0,0,0,.55);transform-origin:50% 100%}" +
     "#flip-clock .fc-baixo,#flip-clock .fc-aba-baixo{bottom:0;border-radius:0 0 4px 4px;" +

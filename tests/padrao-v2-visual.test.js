@@ -31,7 +31,7 @@ test("tokens-v2.css é a cópia marcada do gerado (claro, escuro, auto e marca B
   assert.ok(c.includes(':root[data-tema="escuro"]'));
   assert.ok(c.includes(':root:not([data-tema])'), "Auto precisa ser o padrão");
   assert.ok(c.includes(':root[data-marca="bni"]'));
-  assert.ok(c.includes("--accent: #0f5c56"), "acento CMS v2");
+  assert.ok(c.includes("--accent: #10b26c"), "acento Verde Esmeralda");
 });
 
 test("config.js é CMS e config.bni.js é BNI, com os valores v2", () => {
@@ -40,7 +40,15 @@ test("config.js é CMS e config.bni.js é BNI, com os valores v2", () => {
   assert.ok(/marca:\s*"cms"/.test(cms));
   assert.ok(/marca:\s*"bni"/.test(bni));
   assert.ok(/corPrimaria:\s*"#c62828"/.test(bni), "vermelho BNI v2");
-  assert.ok(/corPrimaria:\s*"#0f5c56"/.test(cms), "verde-petróleo v2");
+  assert.ok(/corPrimaria:\s*"#1c1f22"/.test(cms), "Grafite (paleta 2026-12-21)");
+});
+
+test("verde-petróleo antigo não volta como cor de marca (paleta 2026-12-21)", () => {
+  // Permitido só nas listas de cores legadas (comparação), nunca nos arquivos de marca.
+  const antigo = ["0f5c56", "4fb3a9"].map((h) => new RegExp("#" + h, "i"));
+  for (const f of ["tokens-v2.css", "config.js", "config.bni.js", "manifest.webmanifest", "menubar.js", "clima.js", "relogio.js", "apps-script/Codigo.gs"]) {
+    for (const re of antigo) assert.ok(!re.test(ler(f)), f + " ainda tem a cor antiga " + re);
+  }
 });
 
 test("nenhum hex solto na interface (exceto linhas com hex-ok)", () => {
@@ -108,4 +116,22 @@ test("rodada 2: placa do logo clara nos dois temas, marca BNI antiga preservada 
   assert.strictEqual(ctx.CmsTema.marcaEfetiva({ corSecundaria: "#123456" }), "personalizada");
   const arq = ler("arquivo/teste-completo-v2.1.html");
   assert.ok(/color-scheme:\s*light/.test(arq), "página arquivada precisa forçar color-scheme claro");
+});
+
+test("corPersonalizada define --accent-hover conforme o texto e limpa ao remover", () => {
+  const vm = require("node:vm");
+  const props = {};
+  const style = { setProperty: (n, v) => { props[n] = v; }, removeProperty: (n) => { delete props[n]; } };
+  const ctx = { window: {}, document: { documentElement: { setAttribute() {}, getAttribute() {}, style }, querySelectorAll: () => [], addEventListener() {} }, localStorage: { getItem: () => null, setItem() {} }, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+  ctx.window = ctx; ctx.CONFIG_ESCOLA = {};
+  vm.createContext(ctx);
+  vm.runInContext(ler("tema.js"), ctx);
+  ctx.CmsTema.corPersonalizada("#123456"); // escuro: texto branco, hover escurece
+  assert.strictEqual(props["--on-accent"], "#ffffff");
+  assert.ok(/#000\)$/.test(props["--accent-hover"]), "hover deveria escurecer");
+  ctx.CmsTema.corPersonalizada("#10b26c"); // claro: texto escuro, hover clareia
+  assert.notStrictEqual(props["--on-accent"], "#ffffff");
+  assert.ok(/#fff\)$/.test(props["--accent-hover"]), "hover deveria clarear");
+  ctx.CmsTema.corPersonalizada("");
+  assert.strictEqual(props["--accent-hover"], undefined);
 });

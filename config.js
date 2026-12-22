@@ -28,15 +28,15 @@ window.CONFIG_ESCOLA = {
   faviconUrl: "",
 
   // Marca do padrão visual v2 (tokens em tokens-v2.css, tema Auto/Claro/Escuro em tema.js):
-  //   "cms"           verde-petróleo do Colégio Mundo do Saber
+  //   "cms"           Verde Esmeralda (#10B26C) sobre Branco Polar e Grafite, do Colégio Mundo do Saber
   //   "bni"           vermelho BNI (só em botão, foco, item ativo, barra e link)
   //   "personalizada" usa corSecundaria como acento (cabe a quem escolhe garantir contraste AA)
   marca: "cms",
 
   // Cores da identidade visual (formato #RRGGBB). Na tela quem manda é a marca acima;
   // estas duas seguem para o e-mail, o PDF e a marca "personalizada".
-  corPrimaria: "#0f5c56",   // hex-ok: cor institucional (tokens: --accent claro)
-  corSecundaria: "#0a4642", // hex-ok: cor de destaque (tokens: --accent-strong claro)
+  corPrimaria: "#1c1f22",   // hex-ok: Grafite, cabeçalho de e-mail e PDF (paleta 2026-12-21)
+  corSecundaria: "#0b7a4b", // hex-ok: Verde Esmeralda escuro, texto/destaque sobre claro (tokens: --accent-strong claro)
 
   // URL do App da Web do Google Apps Script (veja CONFIGURACAO.md)
   urlAppsScript: "https://script.google.com/macros/s/AKfycbw93nCoG-IfMQCdLBtLsb60SZvT3ClZBeE6Lkm-yjBMq6EujKHXaeHrsgwERIolakSUCw/exec",

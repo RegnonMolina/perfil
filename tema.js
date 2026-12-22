@@ -61,7 +61,7 @@
     var sec = String(c.corSecundaria || "").toLowerCase();
     // Padrões do BNI (antigo e v2): clone BNI sem o campo "marca" continua BNI.
     if (sec === "#e04b60" || sec === "#8e1a1a") return "bni"; // hex-ok: valores do BNI só para comparar
-    var cms = ["#0b4741", "#0a4642"]; // hex-ok: valores antigos do CMS só para comparar
+    var cms = ["#0b4741", "#0a4642", "#0b7a4b"]; // hex-ok: valores antigos do CMS só para comparar
     return sec && cms.indexOf(sec) === -1 ? "personalizada" : "cms";
   }
 
@@ -77,7 +77,7 @@
    */
   function corPersonalizada(cor) {
     var s = raiz.style;
-    var nomes = ["--accent", "--accent-strong", "--accent-soft", "--on-accent"];
+    var nomes = ["--accent", "--accent-strong", "--accent-soft", "--accent-hover", "--on-accent"];
     if (!/^#[0-9a-fA-F]{6}$/.test(cor || "")) {
       nomes.forEach(function (n) { s.removeProperty(n); });
       return;
@@ -89,6 +89,10 @@
     s.setProperty("--accent", cor);
     s.setProperty("--accent-strong", "color-mix(in srgb, var(--accent) 70%, var(--ink))");
     s.setProperty("--accent-soft", "color-mix(in srgb, var(--accent) 14%, var(--surface))");
+    // Hover acompanha o texto: texto branco escurece o fundo; texto escuro clareia.
+    s.setProperty("--accent-hover", lum > 0.18
+      ? "color-mix(in srgb, var(--accent) 80%, #fff)" // hex-ok: mistura fixa para clarear
+      : "color-mix(in srgb, var(--accent) 80%, #000)"); // hex-ok: mistura fixa para escurecer
     // Texto sobre o acento: valores FIXOS (nao seguem o tema), senao o escuro inverte e perde contraste.
     // Limiar 0.18 e o ponto em que escuro e branco dao o mesmo contraste.
     s.setProperty("--on-accent", lum > 0.18 ? "#16211f" : "#ffffff"); // hex-ok: texto fixo sobre acento personalizado

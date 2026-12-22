@@ -61,7 +61,7 @@
 
         /* Foco visível em tudo que se opera pelo teclado (DESIGN 8). */
         :focus-visible {
-            outline: 2px solid var(--accent);
+            outline: 2px solid var(--accent-strong);
             outline-offset: 2px;
         }
 
@@ -277,8 +277,8 @@
            sinal de marcado, para o estado nunca depender só da cor. */
         .opcao.selecionada {
             background: var(--accent-soft);
-            border-color: var(--accent);
-            box-shadow: inset 0 0 0 1px var(--accent);
+            border-color: var(--accent-strong);
+            box-shadow: inset 0 0 0 1px var(--accent-strong);
         }
 
         .opcao.selecionada::after {
@@ -288,7 +288,7 @@
             top: 14px;
             width: 18px;
             height: 18px;
-            background: var(--accent);
+            background: var(--accent-strong);
             -webkit-mask: var(--ic-ok) center / contain no-repeat;
             mask: var(--ic-ok) center / contain no-repeat;
         }
@@ -365,8 +365,8 @@
 
         .bloco-opcao.selecionada {
             background: var(--accent-soft);
-            border-color: var(--accent);
-            box-shadow: inset 0 0 0 1px var(--accent);
+            border-color: var(--accent-strong);
+            box-shadow: inset 0 0 0 1px var(--accent-strong);
         }
 
         .bloco-opcao input[type="radio"] {
@@ -416,7 +416,7 @@
         }
 
         .btn-primario:hover {
-            background: var(--accent-strong);
+            background: var(--accent-hover);
         }
 
         .btn-secundario {
@@ -570,7 +570,7 @@
             border-color: var(--accent);
         }
 
-        .modal-acoes .btn-confirma:hover { background: var(--accent-strong); }
+        .modal-acoes .btn-confirma:hover { background: var(--accent-hover); }
 
         .fechar-modal {
             position: absolute;
@@ -708,7 +708,7 @@
 
         .disc-btn.mais-ativo {
             background: var(--accent);
-            border-color: var(--accent);
+            border-color: var(--accent-strong);
             color: var(--on-accent);
             font-weight: 700;
         }
@@ -892,7 +892,7 @@
         }
 
         .consentimento.marcado {
-            border-color: var(--accent);
+            border-color: var(--accent-strong);
             background: var(--accent-soft);
         }
 
@@ -901,7 +901,7 @@
             width: 20px;
             height: 20px;
             flex: 0 0 auto;
-            accent-color: var(--accent);
+            accent-color: var(--accent-strong);
         }
 
         .consentimento label {
@@ -957,7 +957,8 @@
         }
 
         .fator-contagem.completo {
-            color: var(--accent-strong);
+            /* 2026-12-21: --accent-strong sobre --surface-2 dava 4,34:1 (reprova AA); grafite passa */
+            color: var(--ink);
             font-weight: 500;
         }
 
@@ -988,8 +989,8 @@
 
         .ficha-opcao.selecionada {
             background: var(--accent-soft);
-            border-color: var(--accent);
-            box-shadow: inset 0 0 0 1px var(--accent);
+            border-color: var(--accent-strong);
+            box-shadow: inset 0 0 0 1px var(--accent-strong);
         }
 
         .ficha-numero {
@@ -1004,7 +1005,7 @@
 
         .ficha-opcao.selecionada .ficha-numero {
             color: var(--accent-strong);
-            border-color: var(--accent);
+            border-color: var(--accent-strong);
         }
 
         /* Telas de 700 px para cima ganham respiro; em 390 px o conteúdo ocupa a largura toda. */
@@ -1252,11 +1253,11 @@
             nome: "Colégio",
             subtitulo: "Avaliação de Perfil Comportamental",
             logoUrl: "",
-            // Marca v2: "cms" (verde-petróleo), "bni" (vermelho) ou "personalizada" (acento = corSecundaria).
+            // Marca v2: "cms" (Verde Esmeralda), "bni" (vermelho) ou "personalizada" (acento = corSecundaria).
             marca: "cms",
             // Cores de marca da organização: vão para o e-mail e o PDF (fora do tema da tela). hex-ok: valor de marca
-            corPrimaria: "#0f5c56", // hex-ok
-            corSecundaria: "#0a4642", // hex-ok
+            corPrimaria: "#1c1f22", // hex-ok
+            corSecundaria: "#0b7a4b", // hex-ok
             urlAppsScript: "",
             emailGestor: "",
             rodape: "",
@@ -1310,7 +1311,7 @@
             // diálogo Personalizar (valor diferente do config.js; as cores antigas salvas nesse diálogo
             // contam como "não trocou", senão prenderiam o navegador numa cor velha).
             const base = window.CONFIG_ESCOLA || {};
-            const COR_LEGADA = ["#0b4741", "#e04b60"]; // hex-ok: padrões anteriores do config.js
+            const COR_LEGADA = ["#0b4741", "#e04b60", "#0a4642", "#0f5c56", "#8e1a1a", "#c62828"]; // hex-ok: padrões anteriores do config.js
             const trocou = branding.corSecundaria !== (base.corSecundaria || BRANDING_PADRAO.corSecundaria) &&
                 COR_LEGADA.indexOf(String(branding.corSecundaria).toLowerCase()) === -1;
             if (window.CmsTema) {
