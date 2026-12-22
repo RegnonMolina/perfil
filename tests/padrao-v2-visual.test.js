@@ -117,3 +117,21 @@ test("rodada 2: placa do logo clara nos dois temas, marca BNI antiga preservada 
   const arq = ler("arquivo/teste-completo-v2.1.html");
   assert.ok(/color-scheme:\s*light/.test(arq), "página arquivada precisa forçar color-scheme claro");
 });
+
+test("corPersonalizada define --accent-hover conforme o texto e limpa ao remover", () => {
+  const vm = require("node:vm");
+  const props = {};
+  const style = { setProperty: (n, v) => { props[n] = v; }, removeProperty: (n) => { delete props[n]; } };
+  const ctx = { window: {}, document: { documentElement: { setAttribute() {}, getAttribute() {}, style }, querySelectorAll: () => [], addEventListener() {} }, localStorage: { getItem: () => null, setItem() {} }, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+  ctx.window = ctx; ctx.CONFIG_ESCOLA = {};
+  vm.createContext(ctx);
+  vm.runInContext(ler("tema.js"), ctx);
+  ctx.CmsTema.corPersonalizada("#123456"); // escuro: texto branco, hover escurece
+  assert.strictEqual(props["--on-accent"], "#ffffff");
+  assert.ok(/#000\)$/.test(props["--accent-hover"]), "hover deveria escurecer");
+  ctx.CmsTema.corPersonalizada("#10b26c"); // claro: texto escuro, hover clareia
+  assert.notStrictEqual(props["--on-accent"], "#ffffff");
+  assert.ok(/#fff\)$/.test(props["--accent-hover"]), "hover deveria clarear");
+  ctx.CmsTema.corPersonalizada("");
+  assert.strictEqual(props["--accent-hover"], undefined);
+});
